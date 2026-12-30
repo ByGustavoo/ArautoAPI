@@ -4,6 +4,8 @@ import br.com.arautoapi.exceptions.AutorizacaoNaoEncontradaException;
 import br.com.arautoapi.exceptions.AutorizacaoVencidaException;
 import br.com.arautoapi.exceptions.BloqueioNaoEncontradoException;
 import br.com.arautoapi.exceptions.BloqueioRepetidoException;
+import br.com.arautoapi.exceptions.EncomendaJaRetiradaException;
+import br.com.arautoapi.exceptions.EncomendaNaoEncontradaException;
 import br.com.arautoapi.exceptions.EntradaBloqueadaException;
 import br.com.arautoapi.exceptions.EntradaNaoEncontradaException;
 import br.com.arautoapi.exceptions.EntradaNaoRegistradaException;
@@ -301,6 +303,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
+    @ExceptionHandler(EncomendaNaoEncontradaException.class)
+    public ResponseEntity<ErrorResponse> handleEncomendaNaoEncontradaException(EncomendaNaoEncontradaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Encomenda Não Encontrada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/encomenda-nao-encontrada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
 
@@ -517,6 +532,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 "Prazo de Anulação Encerrado!",
                 pHttpServletRequest.getRequestURI(),
                 "/ArautoAPI/problems/prazo-de-anulacao-encerrado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(EncomendaJaRetiradaException.class)
+    public ResponseEntity<ErrorResponse> handleEncomendaJaRetiradaException(EncomendaJaRetiradaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Encomenda Já Retirada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/encomenda-ja-retirada",
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);

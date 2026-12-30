@@ -49,7 +49,7 @@
 | 3 | Unidades, moradores e veículos | Construída |
 | 4 | Autorizações e bloqueios | Construída |
 | 5 | Portaria, Consulta, Registrar entrada e Entradas | Construída |
-| 6 | Encomendas | A fazer |
+| 6 | Encomendas | Construída |
 | 7 | Passagem de turno | A fazer |
 | 8 | Registro de ações, Dashboard e Relatórios | A fazer |
 | 9 | Revisão geral com dois perfis ao mesmo tempo | A fazer |
@@ -167,6 +167,9 @@ produção começa vazio, e essa pasta fica fora do jar.
 | `POST /v1/entradas` | Registra uma entrada |
 | `POST /v1/entradas/negadas` | Registra uma entrada negada |
 | `POST /v1/entradas/{id}/anulacao` | Anula uma entrada registrada por engano |
+| `GET /v1/encomendas` | Lista as encomendas pendentes e as retiradas dos últimos 30 dias |
+| `POST /v1/encomendas` | Registra a chegada de uma encomenda |
+| `POST /v1/encomendas/{id}/retirada` | Registra quem retirou a encomenda |
 
 Toda chamada que grava leva no cabeçalho `X-XSRF-TOKEN` o valor do cookie `XSRF-TOKEN`, criado na
 primeira resposta da API.

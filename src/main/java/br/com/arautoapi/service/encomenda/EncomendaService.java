@@ -22,6 +22,7 @@ import br.com.arautoapi.util.DataUtil;
 import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
@@ -39,7 +40,7 @@ public class EncomendaService {
     private final PermissaoService permissaoService;
     private final EncomendaRepository encomendaRepository;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public EncomendasResponse listar() {
         var retiradas = encomendaRepository.findByRetiradaEmGreaterThanEqualOrderByRetiradaEmDesc(DataUtil.inicioDoDia(DataUtil.hoje().minusDays(29)))
                 .stream()

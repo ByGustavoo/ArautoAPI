@@ -12,6 +12,7 @@ import br.com.arautoapi.service.recado.RecadoService;
 import br.com.arautoapi.service.turno.TurnoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
@@ -26,7 +27,7 @@ public class PortariaService {
     private final EncomendaService encomendaService;
     private final AutorizacaoService autorizacaoService;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PainelPortariaResponse buscarPainel(UsuarioDTO usuarioLogado) {
         var naoLidosPrimeiro = recadoService.listarEmAberto(usuarioLogado)
                 .stream()
@@ -40,7 +41,7 @@ public class PortariaService {
                 encomendaService.listarPendentes());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ResumoPortariaResponse buscarResumo(UsuarioDTO usuarioLogado) {
         var pendentes = encomendaService.listarPendentes();
         var recados = recadoService.listarEmAberto(usuarioLogado);

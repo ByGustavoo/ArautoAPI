@@ -30,6 +30,7 @@ import br.com.arautoapi.service.usuario.PermissaoService;
 import br.com.arautoapi.util.EnderecoUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
@@ -55,7 +56,7 @@ public class UnidadeService {
     private final EnderecoUnidadeMapper enderecoUnidadeMapper;
     private final VinculoUnidadeService vinculoUnidadeService;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<UnidadeDaListaResponse> listar() {
         var pendentes = encomendaRepository.contarPendentesPorUnidade()
                 .stream()
@@ -70,7 +71,7 @@ public class UnidadeService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Map<Unidade, UnidadeResponse> detalharTodas() {
         var moradores = agrupar(moradorRepository.findAllByOrderByTitularDescOrdem(), Morador::getUnidade);
         var veiculos = agrupar(veiculoRepository.findAllByOrderByOrdem(), Veiculo::getUnidade);

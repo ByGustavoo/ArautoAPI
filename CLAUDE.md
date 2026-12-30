@@ -45,6 +45,8 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
 - **Passar o turno troca a sessão na mesma transação** (`SessaoService.passarTurno`): encerra a de quem passou e devolve o
   cookie de quem assumiu. O cookie é montado só em `SessaoCookie`.
 - **A leitura de um recado é por pessoa** e é gravada com `ON CONFLICT DO NOTHING`, porque o site marca sozinho e repete.
+- **Tela que junta mais de uma leitura usa `isolation = Isolation.REPEATABLE_READ`**, para ler tudo do mesmo instante. Sem
+  isso, uma encomenda entregue entre duas leituras some das duas listas ou derruba a tela.
 - **Dashboard e Relatórios usam a mesma conta**, a do `RelatorioService`, porque os números das duas telas têm de bater.
 - **"Normal até esta hora" divide pelos dias desde a primeira entrada, até 30** (D6). Hoje não conta.
 - **O sistema está preparado quando existe uma linha em `condominio`.** `POST /v1/preparacao` é aberto e só

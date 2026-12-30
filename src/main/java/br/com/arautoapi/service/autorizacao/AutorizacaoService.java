@@ -21,6 +21,7 @@ import br.com.arautoapi.util.DataUtil;
 import br.com.arautoapi.util.ValidadeUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
@@ -43,7 +44,7 @@ public class AutorizacaoService {
     private final AutorizacaoRepository autorizacaoRepository;
     private final CancelamentoAutorizacaoService cancelamentoAutorizacaoService;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<AutorizacaoResponse> listar() {
         return listar(autorizacao -> true);
     }
@@ -53,7 +54,7 @@ public class AutorizacaoService {
         return listar(this::valeHoje);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<AutorizacaoResponse> listarEsperados() {
         return listarDeHoje()
                 .stream()

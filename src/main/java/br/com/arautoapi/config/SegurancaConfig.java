@@ -47,6 +47,9 @@ public class SegurancaConfig {
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/v1/acoes/**", "/v1/usuarios/**", "/v1/dashboard/**", "/v1/relatorios/**").hasRole("SINDICO")
                 .requestMatchers(HttpMethod.PUT, "/v1/condominio").hasRole("SINDICO")
+                .requestMatchers(HttpMethod.PUT, "/v1/unidades/**").hasRole("SINDICO")
+                .requestMatchers(HttpMethod.POST, "/v1/unidades/**").hasRole("SINDICO")
+                .requestMatchers(HttpMethod.DELETE, "/v1/unidades/**").hasRole("SINDICO")
                 .anyRequest().authenticated();
     }
 

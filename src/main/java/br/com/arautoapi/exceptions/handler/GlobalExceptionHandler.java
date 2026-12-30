@@ -1,14 +1,24 @@
 package br.com.arautoapi.exceptions.handler;
 
+import br.com.arautoapi.exceptions.MoradorNaoEncontradoException;
+import br.com.arautoapi.exceptions.MoradorRepetidoException;
 import br.com.arautoapi.exceptions.NomeRepetidoException;
 import br.com.arautoapi.exceptions.PermissaoNegadaException;
+import br.com.arautoapi.exceptions.PlacaBloqueadaException;
+import br.com.arautoapi.exceptions.PlacaRepetidaException;
 import br.com.arautoapi.exceptions.PreparacaoIncompletaException;
 import br.com.arautoapi.exceptions.ProprioUsuarioException;
+import br.com.arautoapi.exceptions.RamalRepetidoException;
 import br.com.arautoapi.exceptions.SistemaJaPreparadoException;
+import br.com.arautoapi.exceptions.TitularObrigatorioException;
+import br.com.arautoapi.exceptions.UnidadeComHistoricoException;
+import br.com.arautoapi.exceptions.UnidadeNaoEncontradaException;
+import br.com.arautoapi.exceptions.UnidadeRepetidaException;
 import br.com.arautoapi.exceptions.UsuarioDesativadoException;
 import br.com.arautoapi.exceptions.UsuarioJaAtivoException;
 import br.com.arautoapi.exceptions.UsuarioNaoEncontradoException;
 import br.com.arautoapi.exceptions.UsuarioSemAcessoException;
+import br.com.arautoapi.exceptions.VeiculoNaoEncontradoException;
 import br.com.arautoapi.exceptions.dto.ErrorResponse;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -190,6 +200,45 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
+    @ExceptionHandler(UnidadeNaoEncontradaException.class)
+    public ResponseEntity<ErrorResponse> handleUnidadeNaoEncontradaException(UnidadeNaoEncontradaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Unidade não Encontrada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/unidade-nao-encontrada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(MoradorNaoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> handleMoradorNaoEncontradoException(MoradorNaoEncontradoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Morador não Encontrado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/morador-nao-encontrado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(VeiculoNaoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> handleVeiculoNaoEncontradoException(VeiculoNaoEncontradoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Veículo não Encontrado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/veiculo-nao-encontrado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
 
@@ -268,6 +317,84 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
     }
 
+    @ExceptionHandler(UnidadeRepetidaException.class)
+    public ResponseEntity<ErrorResponse> handleUnidadeRepetidaException(UnidadeRepetidaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Unidade Repetida!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/unidade-repetida",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(RamalRepetidoException.class)
+    public ResponseEntity<ErrorResponse> handleRamalRepetidoException(RamalRepetidoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Ramal Repetido!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/ramal-repetido",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(UnidadeComHistoricoException.class)
+    public ResponseEntity<ErrorResponse> handleUnidadeComHistoricoException(UnidadeComHistoricoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Unidade em Uso!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/unidade-com-historico",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(MoradorRepetidoException.class)
+    public ResponseEntity<ErrorResponse> handleMoradorRepetidoException(MoradorRepetidoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Morador Repetido!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/morador-repetido",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(PlacaRepetidaException.class)
+    public ResponseEntity<ErrorResponse> handlePlacaRepetidaException(PlacaRepetidaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Placa Repetida!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/placa-repetida",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(PlacaBloqueadaException.class)
+    public ResponseEntity<ErrorResponse> handlePlacaBloqueadaException(PlacaBloqueadaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Placa Bloqueada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/placa-bloqueada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest pHttpServletRequest) {
 
@@ -317,6 +444,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 "Mudança não Permitida!",
                 pHttpServletRequest.getRequestURI(),
                 "/ArautoAPI/problems/proprio-usuario",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(response);
+    }
+
+    @ExceptionHandler(TitularObrigatorioException.class)
+    public ResponseEntity<ErrorResponse> handleTitularObrigatorioException(TitularObrigatorioException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.UNPROCESSABLE_CONTENT.value(),
+                "Titular Obrigatório!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/titular-obrigatorio",
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(response);

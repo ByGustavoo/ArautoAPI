@@ -18,4 +18,12 @@ public final class TextoUtil {
     public static boolean mesmoNome(String nome, String outroNome) {
         return normalizar(nome).equals(normalizar(outroNome));
     }
+
+    public static String normalizarPlaca(String placa) {
+        return placa == null ? null : placa.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+    }
+
+    public static boolean mesmaPlaca(String placa, String outraPlaca) {
+        return placa != null && normalizarPlaca(placa).equals(normalizarPlaca(outraPlaca));
+    }
 }

@@ -3,6 +3,7 @@ package br.com.arautoapi.model.dto.acao;
 import br.com.arautoapi.enums.TipoAcao;
 import br.com.arautoapi.model.entity.autorizacao.Autorizacao;
 import br.com.arautoapi.model.entity.bloqueio.Bloqueio;
+import br.com.arautoapi.model.entity.entrada.Entrada;
 import br.com.arautoapi.model.entity.unidade.EnderecoUnidade;
 
 import java.util.List;
@@ -47,6 +48,16 @@ public record AcaoDTO(
                 autorizacao.getUnidade().getEndereco(),
                 List.of(autorizacao.getNome(), autorizacao.getQuemPediu()),
                 listarPreenchido(autorizacao.getPlaca()));
+    }
+
+    public static AcaoDTO sobreEntrada(String descricao, Entrada entrada) {
+        return new AcaoDTO(
+                TipoAcao.ENTRADA,
+                descricao,
+                entrada.getNome(),
+                entrada.getUnidade() == null ? null : entrada.getUnidade().getEndereco(),
+                List.of(entrada.getNome()),
+                listarPreenchido(entrada.getPlaca()));
     }
 
     public static AcaoDTO sobreBloqueio(String verbo, Bloqueio bloqueio) {

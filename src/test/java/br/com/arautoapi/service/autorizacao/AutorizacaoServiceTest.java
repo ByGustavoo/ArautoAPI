@@ -5,6 +5,7 @@ import br.com.arautoapi.enums.SituacaoDaEntrada;
 import br.com.arautoapi.enums.TipoPessoa;
 import br.com.arautoapi.enums.TipoValidade;
 import br.com.arautoapi.exceptions.AutorizacaoNaoEncontradaException;
+import br.com.arautoapi.exceptions.AutorizacaoVencidaException;
 import br.com.arautoapi.exceptions.PlacaBloqueadaException;
 import br.com.arautoapi.exceptions.UnidadeNaoEncontradaException;
 import br.com.arautoapi.model.dto.autorizacao.AutorizacaoRequest;
@@ -14,6 +15,7 @@ import br.com.arautoapi.model.dto.unidade.EnderecoUnidadeRequest;
 import br.com.arautoapi.model.entity.acao.Acao;
 import br.com.arautoapi.model.entity.autoria.Autoria;
 import br.com.arautoapi.model.entity.entrada.Entrada;
+import br.com.arautoapi.model.entity.unidade.Unidade;
 import br.com.arautoapi.repository.acao.AcaoRepository;
 import br.com.arautoapi.repository.autorizacao.AutorizacaoRepository;
 import br.com.arautoapi.repository.entrada.EntradaRepository;
@@ -176,5 +178,32 @@ class AutorizacaoServiceTest extends AbstractTest {
         Assertions.assertEquals(descricao, acao.getDescricao());
         Assertions.assertEquals("304", acao.getUnidade().getApartamento());
         Assertions.assertEquals(List.of(alvo, "Renata Dias"), acao.getPessoas());
+    }
+
+    @Test
+    void listarDeHojeTest() {
+        var marcos = logado("Marcos Ribeiro");
+        autorizacaoService.salvar(autorizacao("De amanhã", null, noDia(DataUtil.hoje().plusDays(1))), marcos);
+        autorizacaoService.salvar(autorizacao("Carlos Souza", null, noDia(DataUtil.hoje())), marcos);
+        registrarEntrada("Carlos Souza");
+
+        Assertions.assertEquals(List.of("Carlos Souza"), nomes(autorizacaoService.listarDeHoje()));
+    }
+
+    @Test
+    void buscarQueValeHojeTest() {
+        var marcos = logado("Marcos Ribeiro");
+        var deHoje = autorizacaoService.salvar(autorizacao("Carlos Souza", null, noDia(DataUtil.hoje())), marcos).id();
+        var deAmanha = autorizacaoService.salvar(autorizacao("Carlos Souza", null, noDia(DataUtil.hoje().plusDays(1))), marcos).id();
+        var unidade = buscar(autorizacaoRepository, autorizacao -> autorizacao.getId().equals(deHoje)).getUnidade();
+        var outraUnidade = new Unidade();
+        outraUnidade.setId(UUID.randomUUID());
+
+        Assertions.assertEquals(deHoje, autorizacaoService.buscarQueValeHoje(deHoje, unidade).getId());
+        Assertions.assertThrows(AutorizacaoVencidaException.class, () -> autorizacaoService.buscarQueValeHoje(deAmanha, unidade));
+        Assertions.assertThrows(AutorizacaoVencidaException.class, () -> autorizacaoService.buscarQueValeHoje(deHoje, outraUnidade));
+
+        autorizacaoService.deletar(deHoje, marcos);
+        Assertions.assertThrows(AutorizacaoVencidaException.class, () -> autorizacaoService.buscarQueValeHoje(deHoje, unidade));
     }
 }

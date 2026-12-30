@@ -3,6 +3,7 @@ package br.com.arautoapi.controller.autorizacao;
 import br.com.arautoapi.exceptions.dto.ErrorResponse;
 import br.com.arautoapi.model.dto.autorizacao.AutorizacaoRequest;
 import br.com.arautoapi.model.dto.autorizacao.AutorizacaoResponse;
+import br.com.arautoapi.model.dto.consulta.PessoaConsultadaResponse;
 import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -63,6 +64,33 @@ public interface AutorizacaoDocs {
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     ResponseEntity<List<AutorizacaoResponse>> listarEsperados();
+
+    @GetMapping("/{id}/pessoa")
+    @Operation(
+            summary = "Busca a pessoa de uma autorização",
+            description = "Usado quando a pessoa esperada chega. Sem autorização que ainda valha, retorna 204.")
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Pessoa retornada com sucesso!"),
+            @ApiResponse(
+                    responseCode = "204",
+                    description = "A autorização não existe mais!",
+                    content = @Content),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "O endereço ou o corpo está em um formato inválido!",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "Não há sessão aberta!",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "Erro interno do servidor!",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    ResponseEntity<PessoaConsultadaResponse> buscarPessoaAutorizada(@PathVariable UUID id);
 
     @PostMapping
     @Operation(

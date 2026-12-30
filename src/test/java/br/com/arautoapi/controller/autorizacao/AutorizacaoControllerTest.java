@@ -70,4 +70,12 @@ class AutorizacaoControllerTest extends AbstractControllerTest {
     private UUID id() {
         return buscar(autorizacaoRepository, autorizacao -> autorizacao.getNome().equals("Sônia Batista")).getId();
     }
+
+    @Test
+    void buscarPessoaAutorizadaTest() throws Exception {
+        var sessao = entrarComo("Marcos Ribeiro");
+
+        testGet("/v1/autorizacoes/" + id() + "/pessoa", sessao);
+        mockMvc.perform(get("/v1/autorizacoes/" + UUID.randomUUID() + "/pessoa").cookie(sessao)).andExpect(status().isNoContent());
+    }
 }

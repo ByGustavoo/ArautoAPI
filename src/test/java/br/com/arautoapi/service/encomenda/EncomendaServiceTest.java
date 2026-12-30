@@ -41,4 +41,12 @@ class EncomendaServiceTest extends AbstractTest {
     private Unidade unidade(String chave) {
         return unidadeRepository.findByChave(chave).orElseThrow();
     }
+
+    @Test
+    void listarTodasPendentesTest() {
+        var encomendas = encomendaService.listarPendentes();
+
+        Assertions.assertEquals(14, encomendas.size());
+        Assertions.assertEquals("Fernanda Lopes", encomendas.getFirst().destinatario());
+    }
 }

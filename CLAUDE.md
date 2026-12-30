@@ -61,8 +61,12 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
 - **`EnderecoUnidadeResponse` e `ValidadeResponse` não mandam campo nulo.** O front descobre se é casa pela existência
   do campo. Em todos os outros, campo sem valor vai como `null`.
 - **Toda mudança em unidade, morador ou veículo começa por `UnidadeService.travarParaMudar`.**
-- **Toda mudança em autorização ou bloqueio começa por `BloqueioService.travar`.** Sem isso, uma autorização feita no mesmo
-  instante do bloqueio continuaria valendo com a placa bloqueada.
+- **Toda mudança em autorização, bloqueio ou entrada começa por `BloqueioService.travar`.** Sem isso, uma autorização ou
+  entrada feita no mesmo instante do bloqueio passaria com a placa bloqueada.
+- **A entrada bloqueada é o único erro com um campo a mais**: `EntradaBloqueadaResponse` leva o bloqueio junto.
+- **`pessoas` guarda visitantes e entregadores, uma por nome.** Quem entra de novo só completa placa, documento e empresa
+  que faltavam. A placa bloqueada sem nome vira `VisitanteDTO.SEM_NOME` na busca e nunca é guardada.
+- **A Consulta compara nomes no Java** (`ComparacaoService`), e só depois lê as visitas de quem foi encontrado.
 - **`dias` da validade: 0 é domingo.** No Java, `getDayOfWeek().getValue() % 7`. A conta de "vale no dia" fica só em
   `ValidadeUtil.valeEm`.
 - **Os testes não contam com o "hoje" dos dados de exemplo**: as datas são do dia em que a migração rodou.

@@ -124,4 +124,18 @@ class UnidadeServiceTest extends AbstractTest {
         Assertions.assertEquals(descricao, acao.getDescricao());
         Assertions.assertEquals(apartamento, acao.getUnidade().getApartamento());
     }
+
+    @Test
+    void buscarPeloEnderecoTest() {
+        Assertions.assertEquals("b-304", unidadeService.buscar(new EnderecoUnidadeRequest("B", "304", null)).getChave());
+        Assertions.assertThrows(UnidadeNaoEncontradaException.class, () -> unidadeService.buscar(new EnderecoUnidadeRequest(null, null, "99")));
+    }
+
+    @Test
+    void detalharTodasTest() {
+        var unidades = unidadeService.detalharTodas();
+
+        Assertions.assertEquals(unidadeService.listar().size(), unidades.size());
+        Assertions.assertEquals(unidadeService.detalhar(unidadeService.buscar("b-304")), unidades.get(unidadeService.buscar("b-304")));
+    }
 }

@@ -29,6 +29,8 @@ public interface BloqueioMapper {
     @Mapping(target = "bloqueadoPor", expression = "java(descreverQuemBloqueou(bloqueio))")
     BloqueioDetalhadoResponse toDetalhadoResponse(Bloqueio bloqueio, OffsetDateTime ultimaTentativa);
 
+    BloqueioResponse toResponse(BloqueioDetalhadoResponse bloqueioDetalhadoResponse);
+
     @BeanMapping(ignoreByDefault = true)
     @Mapping(target = "bloqueadoPor", source = "autor")
     @Mapping(target = "nome", source = "bloqueioRequest.nome")

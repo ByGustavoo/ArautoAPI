@@ -1,5 +1,6 @@
 package br.com.arautoapi.model.mapper.usuario;
 
+import br.com.arautoapi.model.dto.acao.UsuarioDoRegistroResponse;
 import br.com.arautoapi.model.dto.autoria.AutoriaResponse;
 import br.com.arautoapi.model.dto.usuario.QuemPodeEntrarResponse;
 import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
@@ -22,6 +23,8 @@ public interface UsuarioMapper {
     UsuarioResponse toResponse(UsuarioDTO usuarioDTO);
 
     QuemPodeEntrarResponse toQuemPodeEntrarResponse(Usuario usuario);
+
+    UsuarioDoRegistroResponse toUsuarioDoRegistroResponse(Usuario usuario);
 
     @Mapping(target = "cadastro", source = "usuario")
     UsuarioDoSistemaResponse toUsuarioDoSistemaResponse(Usuario usuario);

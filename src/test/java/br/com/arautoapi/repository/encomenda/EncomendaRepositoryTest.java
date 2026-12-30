@@ -69,4 +69,9 @@ class EncomendaRepositoryTest extends AbstractTest {
     void countByDataCriacaoGreaterThanEqualTest() {
         Assertions.assertDoesNotThrow(() -> encomendaRepository.countByDataCriacaoGreaterThanEqual(OffsetDateTime.now().minusDays(1)));
     }
+
+    @Test
+    void contarPorUnidadeTest() {
+        Assertions.assertDoesNotThrow(() -> encomendaRepository.contarPorUnidade(OffsetDateTime.now().minusDays(1), OffsetDateTime.now()));
+    }
 }

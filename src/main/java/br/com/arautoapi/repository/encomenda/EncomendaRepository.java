@@ -47,4 +47,12 @@ public interface EncomendaRepository extends JpaRepository<Encomenda, UUID> {
             GROUP BY e.unidade.id
             """)
     List<TotalDaUnidadeDTO> contarPendentesPorUnidade();
+
+    @Query("""
+            SELECT new br.com.arautoapi.model.dto.unidade.TotalDaUnidadeDTO(e.unidade.id, COUNT(e))
+            FROM Encomenda e
+            WHERE e.dataCriacao >= :inicio AND e.dataCriacao < :fim
+            GROUP BY e.unidade.id
+            """)
+    List<TotalDaUnidadeDTO> contarPorUnidade(OffsetDateTime inicio, OffsetDateTime fim);
 }

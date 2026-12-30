@@ -1,0 +1,266 @@
+package br.com.arautoapi.exceptions.handler;
+
+import br.com.arautoapi.exceptions.CredenciaisInvalidasException;
+import br.com.arautoapi.exceptions.MuitasTentativasException;
+import br.com.arautoapi.exceptions.SenhaJaTrocadaException;
+import br.com.arautoapi.exceptions.SenhaRepetidaException;
+import br.com.arautoapi.exceptions.dto.ErrorResponseDTO;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
+import tools.jackson.databind.ObjectMapper;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
+@Log4j2
+@RestControllerAdvice
+@RequiredArgsConstructor
+public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
+
+    private final ObjectMapper objectMapper;
+
+    @Override
+    public void commence(HttpServletRequest pHttpServletRequest, HttpServletResponse pHttpServletResponse, AuthenticationException ex) throws IOException {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Sessão não Encontrada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/sessao-nao-encontrada",
+                "Entre no sistema para continuar!");
+
+        escrever(response, pHttpServletResponse);
+    }
+
+    @Override
+    public void handle(HttpServletRequest pHttpServletRequest, HttpServletResponse pHttpServletResponse, AccessDeniedException ex) throws IOException {
+
+        log.warn("Acesso negado em {}", pHttpServletRequest.getRequestURI());
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.FORBIDDEN.value(),
+                "Acesso Negado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/acesso-negado",
+                "Você não tem permissão para fazer isso!");
+
+        escrever(response, pHttpServletResponse);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Parâmetros Inválidos!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/invalid-parameter",
+                "O valor informado em '" + ex.getFieldErrors().getFirst().getField() + "' está em um formato inválido!");
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorResponseDTO> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Requisição Inválida!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/unreadable-message",
+                "O corpo da requisição está malformado ou tem um valor em formato inválido!");
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Parâmetros Inválidos!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/invalid-parameter",
+                "O valor informado em '" + ex.getName() + "' está em um formato inválido!");
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponseDTO> handleIllegalArgumentException(IllegalArgumentException ex, HttpServletRequest pHttpServletRequest) {
+
+        log.warn("Argumento inválido em {}", pHttpServletRequest.getRequestURI(), ex);
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                "Requisição Inválida!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/illegal-argument",
+                "A requisição contém dados inválidos!");
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<ErrorResponseDTO> handleCredenciaisInvalidasException(CredenciaisInvalidasException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Credenciais Inválidas!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/credenciais-invalidas",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleEntityNotFoundException(EntityNotFoundException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Registro não encontrado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/entity-not-found",
+                "Não foi possível localizar um registro com o ID informado!");
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponseDTO> handleNoResourceFoundException(NoResourceFoundException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.NOT_FOUND.value(),
+                "Recurso não encontrado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/resource-not-found",
+                "O endpoint informado não existe!");
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponseDTO> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.METHOD_NOT_ALLOWED.value(),
+                "Método não permitido!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/method-not-allowed",
+                "O endpoint informado não aceita este método!");
+
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(response);
+    }
+
+    @ExceptionHandler(SenhaJaTrocadaException.class)
+    public ResponseEntity<ErrorResponseDTO> handleSenhaJaTrocadaException(SenhaJaTrocadaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Senha já Trocada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/senha-ja-trocada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponseDTO> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest pHttpServletRequest) {
+
+        log.warn("Conflito de integridade em {}", pHttpServletRequest.getRequestURI(), ex);
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                "Conflito de Dados!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/data-integrity-violation",
+                "A operação conflita com dados já gravados!");
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorResponseDTO> handleHttpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(),
+                "Formato não Suportado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/unsupported-media-type",
+                "O corpo da requisição precisa ser JSON!");
+
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(response);
+    }
+
+    @ExceptionHandler(SenhaRepetidaException.class)
+    public ResponseEntity<ErrorResponseDTO> handleSenhaRepetidaException(SenhaRepetidaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.UNPROCESSABLE_CONTENT.value(),
+                "Senha Repetida!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/senha-repetida",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(response);
+    }
+
+    @ExceptionHandler(MuitasTentativasException.class)
+    public ResponseEntity<ErrorResponseDTO> handleMuitasTentativasException(MuitasTentativasException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.TOO_MANY_REQUESTS.value(),
+                "Muitas Tentativas!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/muitas-tentativas",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getEspera().plusMillis(999).toSeconds()))
+                .body(response);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponseDTO> handleInternalServerErrorException(Exception ex, HttpServletRequest pHttpServletRequest) {
+
+        log.error("Erro inesperado em {}", pHttpServletRequest.getRequestURI(), ex);
+
+        var response = new ErrorResponseDTO(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "Erro Interno no Servidor!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/internal-server-error",
+                "Ocorreu um erro inesperado no servidor!");
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+
+    private void escrever(ErrorResponseDTO response, HttpServletResponse pHttpServletResponse) throws IOException {
+        pHttpServletResponse.setStatus(response.status());
+        pHttpServletResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        pHttpServletResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        objectMapper.writeValue(pHttpServletResponse.getWriter(), response);
+    }
+}

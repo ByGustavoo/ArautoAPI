@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:18
+    container_name: ArautoPostgres
+    environment:
+      POSTGRES_DB: arauto
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: arautoAPI@2026
+      TZ: America/Sao_Paulo
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - arauto-postgres-data:/var/lib/postgresql
+      - ./docker/criar-banco-de-teste.sql:/docker-entrypoint-initdb.d/criar-banco-de-teste.sql:ro
+
+volumes:
+  arauto-postgres-data:

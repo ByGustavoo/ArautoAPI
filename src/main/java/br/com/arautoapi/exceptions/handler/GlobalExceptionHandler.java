@@ -1,5 +1,8 @@
 package br.com.arautoapi.exceptions.handler;
 
+import br.com.arautoapi.exceptions.AutorizacaoNaoEncontradaException;
+import br.com.arautoapi.exceptions.BloqueioNaoEncontradoException;
+import br.com.arautoapi.exceptions.BloqueioRepetidoException;
 import br.com.arautoapi.exceptions.MoradorNaoEncontradoException;
 import br.com.arautoapi.exceptions.MoradorRepetidoException;
 import br.com.arautoapi.exceptions.NomeRepetidoException;
@@ -239,6 +242,32 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
+    @ExceptionHandler(AutorizacaoNaoEncontradaException.class)
+    public ResponseEntity<ErrorResponse> handleAutorizacaoNaoEncontradaException(AutorizacaoNaoEncontradaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Autorização Não Encontrada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/autorizacao-nao-encontrada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(BloqueioNaoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> handleBloqueioNaoEncontradoException(BloqueioNaoEncontradoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Bloqueio Não Encontrado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/bloqueio-nao-encontrado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
 
@@ -390,6 +419,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 "Placa Bloqueada!",
                 pHttpServletRequest.getRequestURI(),
                 "/ArautoAPI/problems/placa-bloqueada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(BloqueioRepetidoException.class)
+    public ResponseEntity<ErrorResponse> handleBloqueioRepetidoException(BloqueioRepetidoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Bloqueio Repetido!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/bloqueio-repetido",
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);

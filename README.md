@@ -47,7 +47,7 @@
 | 1 | Projeto, banco, primeira vez, entrar sem senha, sair e permissões | Construída |
 | 2 | Usuários do sistema e dados do condomínio | Construída |
 | 3 | Unidades, moradores e veículos | Construída |
-| 4 | Autorizações e bloqueios | A fazer |
+| 4 | Autorizações e bloqueios | Construída |
 | 5 | Portaria, Consulta, Registrar entrada e Entradas | A fazer |
 | 6 | Encomendas | A fazer |
 | 7 | Passagem de turno | A fazer |
@@ -150,6 +150,14 @@ produção começa vazio, e essa pasta fica fora do jar.
 | `POST /v1/unidades/{chave}/veiculos` | Adiciona um veículo |
 | `PUT /v1/unidades/{chave}/veiculos/{id}` | Edita um veículo |
 | `DELETE /v1/unidades/{chave}/veiculos/{id}` | Remove um veículo |
+| `GET /v1/autorizacoes` | Lista as autorizações que não terminaram |
+| `GET /v1/autorizacoes/esperados` | Lista quem é esperado hoje e ainda não entrou |
+| `POST /v1/autorizacoes` | Autoriza uma pessoa |
+| `PUT /v1/autorizacoes/{id}` | Edita uma autorização |
+| `DELETE /v1/autorizacoes/{id}` | Cancela uma autorização |
+| `GET /v1/bloqueios` | Lista os bloqueios, com a última tentativa de entrada |
+| `POST /v1/bloqueios` | Bloqueia uma pessoa, uma placa ou as duas |
+| `POST /v1/bloqueios/{id}/desbloqueio` | Desbloqueia |
 
 Toda chamada que grava leva no cabeçalho `X-XSRF-TOKEN` o valor do cookie `XSRF-TOKEN`, criado na
 primeira resposta da API.

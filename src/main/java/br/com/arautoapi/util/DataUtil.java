@@ -21,7 +21,15 @@ public final class DataUtil {
         return LocalDate.now(FUSO_DO_CONDOMINIO);
     }
 
+    public static LocalDate diaNoCondominio(OffsetDateTime dataHora) {
+        return dataHora == null ? null : noHorarioDoCondominio(dataHora).toLocalDate();
+    }
+
+    public static OffsetDateTime inicioDoDia(LocalDate dia) {
+        return dia.atStartOfDay(FUSO_DO_CONDOMINIO).toOffsetDateTime();
+    }
+
     public static int diasEntre(OffsetDateTime inicio, OffsetDateTime fim) {
-        return (int) ChronoUnit.DAYS.between(noHorarioDoCondominio(inicio).toLocalDate(), noHorarioDoCondominio(fim).toLocalDate());
+        return (int) ChronoUnit.DAYS.between(diaNoCondominio(inicio), diaNoCondominio(fim));
     }
 }

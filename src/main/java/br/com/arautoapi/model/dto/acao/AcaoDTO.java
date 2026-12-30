@@ -1,6 +1,8 @@
 package br.com.arautoapi.model.dto.acao;
 
 import br.com.arautoapi.enums.TipoAcao;
+import br.com.arautoapi.model.entity.autorizacao.Autorizacao;
+import br.com.arautoapi.model.entity.bloqueio.Bloqueio;
 import br.com.arautoapi.model.entity.unidade.EnderecoUnidade;
 
 import java.util.List;
@@ -37,7 +39,33 @@ public record AcaoDTO(
         return new AcaoDTO(TipoAcao.CADASTRO, descricao, placa, unidade, List.of(), List.of(placa));
     }
 
+    public static AcaoDTO sobreAutorizacao(String descricao, Autorizacao autorizacao) {
+        return new AcaoDTO(
+                TipoAcao.AUTORIZACAO,
+                descricao,
+                autorizacao.getNome(),
+                autorizacao.getUnidade().getEndereco(),
+                List.of(autorizacao.getNome(), autorizacao.getQuemPediu()),
+                listarPreenchido(autorizacao.getPlaca()));
+    }
+
+    public static AcaoDTO sobreBloqueio(String verbo, Bloqueio bloqueio) {
+        var soPlaca = bloqueio.getNome() == null;
+
+        return new AcaoDTO(
+                TipoAcao.BLOQUEIO,
+                soPlaca ? verbo + " a placa" : verbo,
+                soPlaca ? bloqueio.getPlaca() : bloqueio.getNome(),
+                null,
+                listarPreenchido(bloqueio.getNome()),
+                listarPreenchido(bloqueio.getPlaca()));
+    }
+
     public static AcaoDTO sobrePessoa(TipoAcao tipo, String descricao, String nome) {
         return new AcaoDTO(tipo, descricao, nome, null, List.of(nome), List.of());
+    }
+
+    private static List<String> listarPreenchido(String texto) {
+        return texto == null ? List.of() : List.of(texto);
     }
 }

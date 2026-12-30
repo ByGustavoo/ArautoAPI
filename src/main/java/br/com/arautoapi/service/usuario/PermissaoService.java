@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.function.Predicate;
+
 @Service
 @RequiredArgsConstructor
 public class PermissaoService {
@@ -17,8 +19,17 @@ public class PermissaoService {
 
     @Transactional(readOnly = true)
     public Usuario buscarSindico(UsuarioDTO usuarioLogado) {
+        return buscarAtivo(usuarioLogado, usuario -> usuario.getPerfil() == PerfilUsuario.SINDICO);
+    }
+
+    @Transactional(readOnly = true)
+    public Usuario buscarUsuario(UsuarioDTO usuarioLogado) {
+        return buscarAtivo(usuarioLogado, usuario -> true);
+    }
+
+    private Usuario buscarAtivo(UsuarioDTO usuarioLogado, Predicate<Usuario> condicao) {
         return usuarioRepository.findByIdAndAtivoTrue(usuarioLogado.id())
-                .filter(usuario -> usuario.getPerfil() == PerfilUsuario.SINDICO)
+                .filter(condicao)
                 .orElseThrow(() -> new PermissaoNegadaException("Você não tem permissão para fazer isso!"));
     }
 }

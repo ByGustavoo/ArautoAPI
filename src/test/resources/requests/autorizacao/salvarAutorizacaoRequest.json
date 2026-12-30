@@ -1,0 +1,21 @@
+{
+  "nome": "Carlos Souza",
+  "placa": "ABC1D23",
+  "unidade": {
+    "bloco": "B",
+    "apartamento": "304"
+  },
+  "quemPediu": "Renata Dias",
+  "validade": {
+    "tipo": "DIAS_DA_SEMANA",
+    "dias": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  }
+}

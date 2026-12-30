@@ -1,0 +1,13 @@
+{
+  "nome": "Carlos Souza",
+  "placa": null,
+  "unidade": {
+    "casa": "08"
+  },
+  "quemPediu": "Ivo Sampaio",
+  "validade": {
+    "tipo": "PERIODO",
+    "inicio": "2026-12-30",
+    "fim": "2099-01-05"
+  }
+}

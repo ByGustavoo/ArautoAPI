@@ -62,7 +62,7 @@ public class UsuarioService {
         var autor = travarParaMudar(usuarioLogado);
         validarNomeLivre(usuarioRequest.nome(), null);
 
-        var usuario = usuarioRepository.saveAndFlush(montarUsuario(usuarioRequest, autor));
+        var usuario = usuarioRepository.saveAndFlush(usuarioMapper.toEntity(usuarioRequest, autor));
         registrar("Criou o usuário de", usuario, autor);
 
         return usuarioMapper.toUsuarioDoSistemaResponse(usuario);
@@ -75,9 +75,10 @@ public class UsuarioService {
         validarNomeLivre(usuarioRequest.nome(), id);
         validarPerfil(usuario, usuarioRequest.perfil(), autor);
 
-        usuario.setTurno(usuarioRequest.turno());
-        mudarNome(usuario, usuarioRequest.nome());
-        mudarPerfil(usuario, usuarioRequest.perfil());
+        guardarNomeAnterior(usuario, usuarioRequest.nome());
+        usuario.setCargo(usuarioRequest.perfil().cargoNoGeneroDe(usuario.getCargo()));
+        usuarioMapper.atualizar(usuarioRequest, usuario);
+        if (usuario.getPerfil() == PerfilUsuario.SINDICO) turnoService.liberar(usuario);
         registrar("Editou o usuário de", usuario, autor);
 
         return usuarioMapper.toUsuarioDoSistemaResponse(usuario);
@@ -139,33 +140,11 @@ public class UsuarioService {
         }
     }
 
-    private Usuario montarUsuario(UsuarioRequest usuarioRequest, Usuario autor) {
-        var usuario = new Usuario();
+    private void guardarNomeAnterior(Usuario usuario, String nomeNovo) {
+        if (nomeNovo.equals(usuario.getNome())) return;
 
-        usuario.setAtivo(true);
-        usuario.setCadastradoPor(autor);
-        usuario.setNome(usuarioRequest.nome());
-        usuario.setTurno(usuarioRequest.turno());
-        usuario.setPerfil(usuarioRequest.perfil());
-        usuario.setCargo(usuarioRequest.perfil().cargo());
-
-        return usuario;
-    }
-
-    private void mudarNome(Usuario usuario, String nome) {
-        if (nome.equals(usuario.getNome())) return;
-
-        usuario.getNomesAnteriores().remove(nome);
+        usuario.getNomesAnteriores().remove(nomeNovo);
         usuario.getNomesAnteriores().add(usuario.getNome());
-        usuario.setNome(nome);
-    }
-
-    private void mudarPerfil(Usuario usuario, PerfilUsuario perfil) {
-        if (perfil == usuario.getPerfil()) return;
-
-        usuario.setPerfil(perfil);
-        usuario.setCargo(perfil.cargoNoGeneroDe(usuario.getCargo()));
-        if (perfil == PerfilUsuario.SINDICO) turnoService.liberar(usuario);
     }
 
     private void registrar(String descricao, Usuario usuario, Usuario autor) {

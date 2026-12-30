@@ -6,8 +6,10 @@ import br.com.arautoapi.exceptions.PreparacaoIncompletaException;
 import br.com.arautoapi.exceptions.SistemaJaPreparadoException;
 import br.com.arautoapi.model.dto.preparacao.PreparacaoRequest;
 import br.com.arautoapi.model.dto.sessao.SessaoResponse;
-import br.com.arautoapi.model.entity.condominio.Condominio;
+import br.com.arautoapi.model.dto.usuario.UsuarioRequest;
 import br.com.arautoapi.model.entity.usuario.Usuario;
+import br.com.arautoapi.model.mapper.condominio.CondominioMapper;
+import br.com.arautoapi.model.mapper.usuario.UsuarioMapper;
 import br.com.arautoapi.repository.condominio.CondominioRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import br.com.arautoapi.util.TextoUtil;
@@ -24,6 +26,8 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class PreparacaoService {
 
+    private final UsuarioMapper usuarioMapper;
+    private final CondominioMapper condominioMapper;
     private final UsuarioRepository usuarioRepository;
     private final CondominioRepository condominioRepository;
 
@@ -40,7 +44,7 @@ public class PreparacaoService {
 
         var sindicos = salvarUsuarios(preparacaoRequest.sindicos(), PerfilUsuario.SINDICO);
         salvarUsuarios(preparacaoRequest.porteiros(), PerfilUsuario.PORTEIRO);
-        salvarCondominio(preparacaoRequest.condominio(), sindicos.getFirst());
+        condominioRepository.save(condominioMapper.toEntity(preparacaoRequest, sindicos.getFirst()));
 
         log.info("Sistema preparado!");
         return new SessaoResponse(true, null);
@@ -79,26 +83,8 @@ public class PreparacaoService {
     }
 
     private List<Usuario> salvarUsuarios(List<String> nomes, PerfilUsuario perfil) {
-        return usuarioRepository.saveAll(nomes.stream().map(nome -> montarUsuario(nome, perfil)).toList());
-    }
-
-    private Usuario montarUsuario(String nome, PerfilUsuario perfil) {
-        var usuario = new Usuario();
-
-        usuario.setNome(nome);
-        usuario.setAtivo(true);
-        usuario.setPerfil(perfil);
-        usuario.setCargo(perfil.cargo());
-
-        return usuario;
-    }
-
-    private void salvarCondominio(String nome, Usuario sindico) {
-        var condominio = new Condominio();
-
-        condominio.setNome(nome);
-        condominio.setCadastradoPor(sindico);
-
-        condominioRepository.save(condominio);
+        return usuarioRepository.saveAll(nomes.stream()
+                .map(nome -> usuarioMapper.toEntity(new UsuarioRequest(nome, perfil, null), null))
+                .toList());
     }
 }

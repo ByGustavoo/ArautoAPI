@@ -59,10 +59,7 @@ public class TurnoService {
             turnoRepository.saveAndFlush(anterior);
         }
 
-        var turno = new Turno();
-        turno.setInicio(agora);
-        turno.setPorteiro(porteiro);
-        turnoRepository.save(turno);
+        turnoRepository.save(turnoMapper.toEntity(porteiro, agora));
     }
 
     private AcaoDTO montarAcao(Turno anterior) {

@@ -8,6 +8,7 @@ import br.com.arautoapi.model.dto.sessao.SessaoRequest;
 import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
 import br.com.arautoapi.model.entity.sessao.Sessao;
 import br.com.arautoapi.model.entity.usuario.Usuario;
+import br.com.arautoapi.model.mapper.sessao.SessaoMapper;
 import br.com.arautoapi.model.mapper.usuario.UsuarioMapper;
 import br.com.arautoapi.repository.sessao.SessaoRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
@@ -39,6 +40,7 @@ public class SessaoService {
     private static final Duration DURACAO_DO_PORTEIRO = Duration.ofHours(12);
     private static final Duration ESPERA_DO_SINDICO = Duration.ofMinutes(30);
 
+    private final SessaoMapper sessaoMapper;
     private final TurnoService turnoService;
     private final UsuarioMapper usuarioMapper;
     private final SessaoRepository sessaoRepository;
@@ -89,15 +91,8 @@ public class SessaoService {
     private SessaoAbertaDTO abrir(Usuario usuario) {
         var token = sortearToken();
         var agora = OffsetDateTime.now();
-        var sessao = new Sessao();
-
-        sessao.setUsuario(usuario);
-        sessao.setUltimoUso(agora);
-        sessao.setDataCriacao(agora);
-        sessao.setToken(resumir(token));
         usuario.setUltimoAcesso(agora);
-
-        sessaoRepository.save(sessao);
+        sessaoRepository.save(sessaoMapper.toEntity(usuario, resumir(token), agora));
         log.info("Sessão aberta! - Usuário: {}", usuario.getId());
 
         return new SessaoAbertaDTO(token, usuarioMapper.toDTO(usuario));

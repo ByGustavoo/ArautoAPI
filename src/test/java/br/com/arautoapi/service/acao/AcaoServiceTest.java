@@ -2,6 +2,7 @@ package br.com.arautoapi.service.acao;
 
 import br.com.arautoapi.config.AbstractTest;
 import br.com.arautoapi.enums.TipoAcao;
+import br.com.arautoapi.model.dto.acao.AcaoDTO;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,8 @@ class AcaoServiceTest extends AbstractTest {
     @Test
     void salvarTest() {
         var helena = buscar(usuarioRepository, usuario -> usuario.getUsuario().equals("helena.prado"));
+        var acaoDTO = new AcaoDTO(TipoAcao.CADASTRO, "Desativou o acesso de", "Otto Lins");
 
-        Assertions.assertDoesNotThrow(() -> acaoService.salvar(TipoAcao.CADASTRO, "Desativou o acesso de", "Otto Lins", helena));
+        Assertions.assertDoesNotThrow(() -> acaoService.salvar(acaoDTO, helena));
     }
 }

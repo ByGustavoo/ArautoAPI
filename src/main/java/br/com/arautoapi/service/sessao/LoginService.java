@@ -5,9 +5,10 @@ import br.com.arautoapi.exceptions.CredenciaisInvalidasException;
 import br.com.arautoapi.exceptions.MuitasTentativasException;
 import br.com.arautoapi.exceptions.SenhaJaTrocadaException;
 import br.com.arautoapi.exceptions.SenhaRepetidaException;
-import br.com.arautoapi.model.dto.sessao.LoginRequestDTO;
-import br.com.arautoapi.model.dto.sessao.NovaSenhaRequestDTO;
-import br.com.arautoapi.model.dto.sessao.SessaoAberta;
+import br.com.arautoapi.model.dto.acao.AcaoDTO;
+import br.com.arautoapi.model.dto.sessao.LoginRequest;
+import br.com.arautoapi.model.dto.sessao.NovaSenhaRequest;
+import br.com.arautoapi.model.dto.sessao.SessaoAbertaDTO;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import br.com.arautoapi.model.mapper.usuario.UsuarioMapper;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
@@ -31,22 +32,22 @@ public class LoginService {
     private final TentativaLoginService tentativaLoginService;
 
     @Transactional(noRollbackFor = {CredenciaisInvalidasException.class, MuitasTentativasException.class})
-    public SessaoAberta entrar(LoginRequestDTO loginRequestDTO) {
-        var usuario = buscarPelaSenha(loginRequestDTO.usuario(), loginRequestDTO.senha());
+    public SessaoAbertaDTO entrar(LoginRequest loginRequest) {
+        var usuario = buscarPelaSenha(loginRequest.usuario(), loginRequest.senha());
 
         return usuario.isSenhaProvisoria()
-                ? new SessaoAberta(null, usuarioMapper.toDTO(usuario))
+                ? new SessaoAbertaDTO(null, usuarioMapper.toDTO(usuario))
                 : sessaoService.salvar(usuario);
     }
 
     @Transactional(noRollbackFor = {CredenciaisInvalidasException.class, MuitasTentativasException.class})
-    public SessaoAberta trocarSenhaProvisoria(NovaSenhaRequestDTO novaSenhaRequestDTO) {
-        var usuario = buscarPelaSenha(novaSenhaRequestDTO.usuario(), novaSenhaRequestDTO.senhaProvisoria());
+    public SessaoAbertaDTO trocarSenhaProvisoria(NovaSenhaRequest novaSenhaRequest) {
+        var usuario = buscarPelaSenha(novaSenhaRequest.usuario(), novaSenhaRequest.senhaProvisoria());
 
-        validarTroca(usuario, novaSenhaRequestDTO);
-        usuario.setSenha(passwordEncoder.encode(novaSenhaRequestDTO.novaSenha()));
+        validarTroca(usuario, novaSenhaRequest);
+        usuario.setSenha(passwordEncoder.encode(novaSenhaRequest.novaSenha()));
         usuario.setSenhaProvisoria(false);
-        acaoService.salvar(TipoAcao.CADASTRO, "Criou a própria senha", null, usuario);
+        acaoService.salvar(new AcaoDTO(TipoAcao.CADASTRO, "Criou a própria senha", null), usuario);
 
         return sessaoService.salvar(usuario);
     }
@@ -67,13 +68,13 @@ public class LoginService {
         return usuario.get();
     }
 
-    private void validarTroca(Usuario usuario, NovaSenhaRequestDTO novaSenhaRequestDTO) {
+    private void validarTroca(Usuario usuario, NovaSenhaRequest novaSenhaRequest) {
         if (!usuario.isSenhaProvisoria()) {
             log.error("A senha provisória já foi trocada!");
             throw new SenhaJaTrocadaException("A senha provisória já foi trocada!");
         }
 
-        if (novaSenhaRequestDTO.novaSenha().equals(novaSenhaRequestDTO.senhaProvisoria())) {
+        if (novaSenhaRequest.novaSenha().equals(novaSenhaRequest.senhaProvisoria())) {
             log.error("A nova senha é igual à provisória!");
             throw new SenhaRepetidaException("Use uma senha diferente da provisória!");
         }

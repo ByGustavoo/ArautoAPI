@@ -1,6 +1,6 @@
 package br.com.arautoapi.repository.sessao;
 
-import br.com.arautoapi.enums.PerfilUsuario;
+import br.com.arautoapi.model.dto.sessao.ExpiracaoSessaoDTO;
 import br.com.arautoapi.model.entity.sessao.Sessao;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -29,8 +29,8 @@ public interface SessaoRepository extends JpaRepository<Sessao, UUID> {
     @Modifying
     @Query("""
             DELETE FROM Sessao s
-            WHERE (s.dataCriacao <= :abertaAte AND s.usuario.id IN (SELECT u.id FROM Usuario u WHERE u.perfil = :porteiro))
-            OR (s.ultimoUso <= :usadaAte AND s.usuario.id IN (SELECT u.id FROM Usuario u WHERE u.perfil <> :porteiro))
+            WHERE (s.dataCriacao <= :#{#expiracao.abertaAte} AND s.usuario.id IN (SELECT u.id FROM Usuario u WHERE u.perfil = :#{#expiracao.porteiro}))
+            OR (s.ultimoUso <= :#{#expiracao.usadaAte} AND s.usuario.id IN (SELECT u.id FROM Usuario u WHERE u.perfil <> :#{#expiracao.porteiro}))
             """)
-    int deletarExpiradas(PerfilUsuario porteiro, OffsetDateTime abertaAte, OffsetDateTime usadaAte);
+    int deletarExpiradas(ExpiracaoSessaoDTO expiracao);
 }

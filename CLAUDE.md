@@ -35,7 +35,9 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
 - **Atualização automática não conta como uso.** O front manda `X-Atualizacao-Automatica: true` no que não
   veio de uma ação da pessoa. Sem isso, a tela aberta manteria o síndico logado para sempre. Vale para a
   atualização de 30 segundos da Portaria, na parte 5.
-- **Quem fez a ação vem da sessão**, por `@AuthenticationPrincipal UsuarioResponseDTO`, nunca do corpo.
+- **Quem fez a ação vem da sessão**, por `@AuthenticationPrincipal UsuarioDTO`, nunca do corpo.
+- **`Request` entra, `Response` sai, `DTO` só circula dentro da API.** Três ou mais valores soltos em um método
+  viram um objeto; no `@Query`, os campos dele são lidos com `:#{#objeto.campo}`.
 - **Rota nova do síndico entra em `SegurancaConfig.definirPermissoes`** e no `SegurancaConfigTest`. O resto já
   exige sessão.
 - **Os erros de senha ficam gravados apesar da exceção** por causa do `noRollbackFor` no `LoginService` e no

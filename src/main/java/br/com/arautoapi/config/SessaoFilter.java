@@ -1,6 +1,6 @@
 package br.com.arautoapi.config;
 
-import br.com.arautoapi.model.dto.usuario.UsuarioResponseDTO;
+import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
 import br.com.arautoapi.service.sessao.SessaoService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -36,7 +36,7 @@ public class SessaoFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private void autenticar(UsuarioResponseDTO usuario) {
+    private void autenticar(UsuarioDTO usuario) {
         var contexto = SecurityContextHolder.createEmptyContext();
         var permissoes = AuthorityUtils.createAuthorityList("ROLE_" + usuario.perfil());
 

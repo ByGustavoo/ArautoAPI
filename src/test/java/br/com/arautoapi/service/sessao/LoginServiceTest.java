@@ -4,8 +4,8 @@ import br.com.arautoapi.config.AbstractTest;
 import br.com.arautoapi.exceptions.CredenciaisInvalidasException;
 import br.com.arautoapi.exceptions.SenhaJaTrocadaException;
 import br.com.arautoapi.exceptions.SenhaRepetidaException;
-import br.com.arautoapi.model.dto.sessao.LoginRequestDTO;
-import br.com.arautoapi.model.dto.sessao.NovaSenhaRequestDTO;
+import br.com.arautoapi.model.dto.sessao.LoginRequest;
+import br.com.arautoapi.model.dto.sessao.NovaSenhaRequest;
 import br.com.arautoapi.repository.acao.AcaoRepository;
 import br.com.arautoapi.repository.sessao.TentativaLoginRepository;
 import org.junit.jupiter.api.Assertions;
@@ -31,22 +31,22 @@ class LoginServiceTest extends AbstractTest {
 
     @Test
     void entrarTest() {
-        var sessao = Assertions.assertDoesNotThrow(() -> loginService.entrar(new LoginRequestDTO("marcos.ribeiro", "guarita123")));
+        var sessao = Assertions.assertDoesNotThrow(() -> loginService.entrar(new LoginRequest("marcos.ribeiro", "guarita123")));
         Assertions.assertNotNull(sessao.token());
     }
 
     @Test
     void entrarComSenhaProvisoriaTest() {
-        var sessao = Assertions.assertDoesNotThrow(() -> loginService.entrar(new LoginRequestDTO("bruno.teles", "portao-4821")));
+        var sessao = Assertions.assertDoesNotThrow(() -> loginService.entrar(new LoginRequest("bruno.teles", "portao-4821")));
         Assertions.assertNull(sessao.token());
     }
 
     @Test
     void entrarComMesmoErroTest() {
         var recusados = List.of(
-                new LoginRequestDTO("marcos.ribeiro", "outra"),
-                new LoginRequestDTO("ninguem", "guarita123"),
-                new LoginRequestDTO("otto.lins", "guarita123"));
+                new LoginRequest("marcos.ribeiro", "outra"),
+                new LoginRequest("ninguem", "guarita123"),
+                new LoginRequest("otto.lins", "guarita123"));
 
         for (var recusado : recusados) {
             var erro = Assertions.assertThrows(CredenciaisInvalidasException.class, () -> loginService.entrar(recusado));
@@ -58,7 +58,7 @@ class LoginServiceTest extends AbstractTest {
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void entrarComErroGravadoTest() {
         try {
-            Assertions.assertThrows(CredenciaisInvalidasException.class, () -> loginService.entrar(new LoginRequestDTO("fora.da.transacao", "outra")));
+            Assertions.assertThrows(CredenciaisInvalidasException.class, () -> loginService.entrar(new LoginRequest("fora.da.transacao", "outra")));
             Assertions.assertTrue(tentativaLoginRepository.existsById("fora.da.transacao"));
         } finally {
             tentativaLoginRepository.deleteById("fora.da.transacao");
@@ -67,24 +67,24 @@ class LoginServiceTest extends AbstractTest {
 
     @Test
     void trocarSenhaProvisoriaTest() {
-        var novaSenhaRequestDTO = new NovaSenhaRequestDTO(
+        var novaSenhaRequest = new NovaSenhaRequest(
                 "bruno.teles",
                 "portao-4821",
                 "jardim florido");
 
-        var sessao = Assertions.assertDoesNotThrow(() -> loginService.trocarSenhaProvisoria(novaSenhaRequestDTO));
+        var sessao = Assertions.assertDoesNotThrow(() -> loginService.trocarSenhaProvisoria(novaSenhaRequest));
         Assertions.assertNotNull(sessao.token());
-        Assertions.assertNotNull(loginService.entrar(new LoginRequestDTO("bruno.teles", "jardim florido")).token());
+        Assertions.assertNotNull(loginService.entrar(new LoginRequest("bruno.teles", "jardim florido")).token());
         Assertions.assertNotNull(buscar(acaoRepository, acao -> acao.getUsuario().getUsuario().equals("bruno.teles")));
     }
 
     @Test
     void trocarSenhaProvisoriaRecusadaTest() {
-        var repetida = new NovaSenhaRequestDTO(
+        var repetida = new NovaSenhaRequest(
                 "bruno.teles",
                 "portao-4821",
                 "portao-4821");
-        var jaTrocada = new NovaSenhaRequestDTO(
+        var jaTrocada = new NovaSenhaRequest(
                 "marcos.ribeiro",
                 "guarita123",
                 "jardim florido");

@@ -17,6 +17,9 @@ public interface EncomendaRepository extends JpaRepository<Encomenda, UUID> {
     boolean existsByUnidade(Unidade unidade);
 
     @EntityGraph(attributePaths = {"unidade", "recebidaPor"})
+    List<Encomenda> findByRetiradaEmIsNullOrderByDataCriacao();
+
+    @EntityGraph(attributePaths = {"unidade", "recebidaPor"})
     List<Encomenda> findByUnidadeAndRetiradaEmIsNullOrderByDataCriacao(Unidade unidade);
 
     @EntityGraph(attributePaths = {"unidade", "recebidaPor", "entreguePor"})

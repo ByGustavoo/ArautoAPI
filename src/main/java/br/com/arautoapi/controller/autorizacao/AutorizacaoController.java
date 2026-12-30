@@ -2,8 +2,10 @@ package br.com.arautoapi.controller.autorizacao;
 
 import br.com.arautoapi.model.dto.autorizacao.AutorizacaoRequest;
 import br.com.arautoapi.model.dto.autorizacao.AutorizacaoResponse;
+import br.com.arautoapi.model.dto.consulta.PessoaConsultadaResponse;
 import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
 import br.com.arautoapi.service.autorizacao.AutorizacaoService;
+import br.com.arautoapi.service.consulta.ConsultaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,7 @@ import java.util.UUID;
 @RequestMapping("/v1/autorizacoes")
 public class AutorizacaoController implements AutorizacaoDocs {
 
+    private final ConsultaService consultaService;
     private final AutorizacaoService autorizacaoService;
 
     @Override
@@ -28,6 +31,13 @@ public class AutorizacaoController implements AutorizacaoDocs {
     @Override
     public ResponseEntity<List<AutorizacaoResponse>> listarEsperados() {
         return ResponseEntity.ok(autorizacaoService.listarEsperados());
+    }
+
+    @Override
+    public ResponseEntity<PessoaConsultadaResponse> buscarPessoaAutorizada(UUID id) {
+        return consultaService.buscarPessoaAutorizada(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @Override

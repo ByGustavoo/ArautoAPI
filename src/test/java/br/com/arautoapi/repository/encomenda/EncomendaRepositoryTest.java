@@ -41,4 +41,9 @@ class EncomendaRepositoryTest extends AbstractTest {
     void contarPendentesPorUnidadeTest() {
         Assertions.assertDoesNotThrow(() -> encomendaRepository.contarPendentesPorUnidade());
     }
+
+    @Test
+    void findByRetiradaEmIsNullOrderByDataCriacaoTest() {
+        Assertions.assertDoesNotThrow(() -> encomendaRepository.findByRetiradaEmIsNullOrderByDataCriacao());
+    }
 }

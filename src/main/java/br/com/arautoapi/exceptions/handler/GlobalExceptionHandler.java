@@ -1,14 +1,19 @@
 package br.com.arautoapi.exceptions.handler;
 
 import br.com.arautoapi.exceptions.AutorizacaoNaoEncontradaException;
+import br.com.arautoapi.exceptions.AutorizacaoVencidaException;
 import br.com.arautoapi.exceptions.BloqueioNaoEncontradoException;
 import br.com.arautoapi.exceptions.BloqueioRepetidoException;
+import br.com.arautoapi.exceptions.EntradaBloqueadaException;
+import br.com.arautoapi.exceptions.EntradaNaoEncontradaException;
+import br.com.arautoapi.exceptions.EntradaNaoRegistradaException;
 import br.com.arautoapi.exceptions.MoradorNaoEncontradoException;
 import br.com.arautoapi.exceptions.MoradorRepetidoException;
 import br.com.arautoapi.exceptions.NomeRepetidoException;
 import br.com.arautoapi.exceptions.PermissaoNegadaException;
 import br.com.arautoapi.exceptions.PlacaBloqueadaException;
 import br.com.arautoapi.exceptions.PlacaRepetidaException;
+import br.com.arautoapi.exceptions.PrazoDeAnulacaoEncerradoException;
 import br.com.arautoapi.exceptions.PreparacaoIncompletaException;
 import br.com.arautoapi.exceptions.ProprioUsuarioException;
 import br.com.arautoapi.exceptions.RamalRepetidoException;
@@ -22,6 +27,7 @@ import br.com.arautoapi.exceptions.UsuarioJaAtivoException;
 import br.com.arautoapi.exceptions.UsuarioNaoEncontradoException;
 import br.com.arautoapi.exceptions.UsuarioSemAcessoException;
 import br.com.arautoapi.exceptions.VeiculoNaoEncontradoException;
+import br.com.arautoapi.exceptions.dto.EntradaBloqueadaResponse;
 import br.com.arautoapi.exceptions.dto.ErrorResponse;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -40,6 +46,7 @@ import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -119,6 +126,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 pHttpServletRequest.getRequestURI(),
                 "/ArautoAPI/problems/unreadable-message",
                 "O corpo da requisição está malformado ou tem um valor em formato inválido!");
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ErrorResponse> handleMissingServletRequestParameterException(MissingServletRequestParameterException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Parâmetros Inválidos!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/invalid-parameter",
+                "Informe '" + ex.getParameterName() + "' no endereço!");
 
         return ResponseEntity.badRequest().body(response);
     }
@@ -263,6 +283,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 "Bloqueio Não Encontrado!",
                 pHttpServletRequest.getRequestURI(),
                 "/ArautoAPI/problems/bloqueio-nao-encontrado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(EntradaNaoEncontradaException.class)
+    public ResponseEntity<ErrorResponse> handleEntradaNaoEncontradaException(EntradaNaoEncontradaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Entrada Não Encontrada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/entrada-nao-encontrada",
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
@@ -432,6 +465,58 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 "Bloqueio Repetido!",
                 pHttpServletRequest.getRequestURI(),
                 "/ArautoAPI/problems/bloqueio-repetido",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(EntradaBloqueadaException.class)
+    public ResponseEntity<EntradaBloqueadaResponse> handleEntradaBloqueadaException(EntradaBloqueadaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Entrada Bloqueada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/entrada-bloqueada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new EntradaBloqueadaResponse(response, ex.getBloqueio()));
+    }
+
+    @ExceptionHandler(AutorizacaoVencidaException.class)
+    public ResponseEntity<ErrorResponse> handleAutorizacaoVencidaException(AutorizacaoVencidaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Autorização Vencida!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/autorizacao-vencida",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(EntradaNaoRegistradaException.class)
+    public ResponseEntity<ErrorResponse> handleEntradaNaoRegistradaException(EntradaNaoRegistradaException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Entrada Não Registrada!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/entrada-nao-registrada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(PrazoDeAnulacaoEncerradoException.class)
+    public ResponseEntity<ErrorResponse> handlePrazoDeAnulacaoEncerradoException(PrazoDeAnulacaoEncerradoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Prazo de Anulação Encerrado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/prazo-de-anulacao-encerrado",
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);

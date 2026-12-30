@@ -1,0 +1,13 @@
+{
+  "nome": "Carlos Souza",
+  "tipo": "VISITANTE",
+  "empresa": null,
+  "placa": "ABC1D23",
+  "documento": "12.345.678-9",
+  "unidade": {
+    "bloco": "B",
+    "apartamento": "304"
+  },
+  "liberadoPor": "Renata Dias",
+  "idAutorizacao": null
+}

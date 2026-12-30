@@ -20,6 +20,8 @@ public interface BloqueioRepository extends JpaRepository<Bloqueio, UUID> {
 
     boolean existsByNomeBuscaAndDesbloqueioEmIsNull(String nomeBusca);
 
+    Optional<Bloqueio> findFirstByPlacaBuscaAndDesbloqueioEmIsNullOrderByDataCriacaoDesc(String placaBusca);
+
     boolean existsByPlacaBuscaAndDesbloqueioEmIsNull(String placaBusca);
 
     @EntityGraph(attributePaths = "bloqueadoPor")

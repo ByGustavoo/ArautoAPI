@@ -24,6 +24,10 @@ spring:
       charset: UTF-8
       force: true
 
+  mvc:
+    format:
+      date: iso
+
   jpa:
     open-in-view: false
 

@@ -22,6 +22,14 @@ public class EncomendaService {
     private final EncomendaRepository encomendaRepository;
 
     @Transactional(readOnly = true)
+    public List<EncomendaPendenteResponse> listarPendentes() {
+        return encomendaRepository.findByRetiradaEmIsNullOrderByDataCriacao()
+                .stream()
+                .map(this::montarPendente)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<EncomendaPendenteResponse> listarPendentes(Unidade unidade) {
         return encomendaRepository.findByUnidadeAndRetiradaEmIsNullOrderByDataCriacao(unidade)
                 .stream()

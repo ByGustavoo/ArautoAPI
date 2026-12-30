@@ -1,6 +1,7 @@
 package br.com.arautoapi.service.autorizacao;
 
 import br.com.arautoapi.exceptions.AutorizacaoNaoEncontradaException;
+import br.com.arautoapi.exceptions.AutorizacaoVencidaException;
 import br.com.arautoapi.model.dto.acao.AcaoDTO;
 import br.com.arautoapi.model.dto.autorizacao.AutorizacaoRequest;
 import br.com.arautoapi.model.dto.autorizacao.AutorizacaoResponse;
@@ -8,6 +9,7 @@ import br.com.arautoapi.model.dto.entrada.UltimaEntradaDTO;
 import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
 import br.com.arautoapi.model.entity.autoria.Autoria;
 import br.com.arautoapi.model.entity.autorizacao.Autorizacao;
+import br.com.arautoapi.model.entity.unidade.Unidade;
 import br.com.arautoapi.model.mapper.autorizacao.AutorizacaoMapper;
 import br.com.arautoapi.repository.autorizacao.AutorizacaoRepository;
 import br.com.arautoapi.repository.entrada.EntradaRepository;
@@ -47,11 +49,24 @@ public class AutorizacaoService {
     }
 
     @Transactional(readOnly = true)
+    public List<AutorizacaoResponse> listarDeHoje() {
+        return listar(this::valeHoje);
+    }
+
+    @Transactional(readOnly = true)
     public List<AutorizacaoResponse> listarEsperados() {
-        return listar(autorizacao -> ValidadeUtil.valeEm(autorizacao.getValidade(), DataUtil.hoje()))
+        return listarDeHoje()
                 .stream()
                 .filter(autorizacao -> autorizacao.entrouEm() == null)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Autorizacao buscarQueValeHoje(UUID id, Unidade unidade) {
+        return autorizacaoRepository.findByIdAndCancelamentoEmIsNull(id)
+                .filter(this::valeHoje)
+                .filter(autorizacao -> autorizacao.getUnidade().getId().equals(unidade.getId()))
+                .orElseThrow(() -> new AutorizacaoVencidaException("A autorização não vale mais!"));
     }
 
     @Transactional
@@ -95,6 +110,10 @@ public class AutorizacaoService {
                 .filter(condicao)
                 .map(autorizacao -> autorizacaoMapper.toResponse(autorizacao, entradas.get(autorizacao.getId())))
                 .toList();
+    }
+
+    private boolean valeHoje(Autorizacao autorizacao) {
+        return ValidadeUtil.valeEm(autorizacao.getValidade(), DataUtil.hoje());
     }
 
     private Autorizacao buscar(UUID id) {

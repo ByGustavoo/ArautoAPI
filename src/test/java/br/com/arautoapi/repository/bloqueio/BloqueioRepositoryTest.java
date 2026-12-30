@@ -38,4 +38,9 @@ class BloqueioRepositoryTest extends AbstractTest {
     void findByDesbloqueioEmIsNullOrderByDataCriacaoDescTest() {
         Assertions.assertDoesNotThrow(() -> bloqueioRepository.findByDesbloqueioEmIsNullOrderByDataCriacaoDesc());
     }
+
+    @Test
+    void findFirstByPlacaBuscaAndDesbloqueioEmIsNullOrderByDataCriacaoDescTest() {
+        Assertions.assertDoesNotThrow(() -> bloqueioRepository.findFirstByPlacaBuscaAndDesbloqueioEmIsNullOrderByDataCriacaoDesc("GHT5031"));
+    }
 }

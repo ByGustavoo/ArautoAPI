@@ -158,4 +158,11 @@ class BloqueioServiceTest extends AbstractTest {
                 "Renata Dias",
                 new ValidadeRequest(TipoValidade.UM_DIA, DataUtil.hoje(), null, null, null));
     }
+
+    @Test
+    void buscarDaPlacaTest() {
+        Assertions.assertTrue(bloqueioService.buscarDaPlaca(null).isEmpty());
+        Assertions.assertTrue(bloqueioService.buscarDaPlaca("ABC1D23").isEmpty());
+        Assertions.assertEquals("Edson Falcão", bloqueioService.buscarDaPlaca("ght5031").orElseThrow().nome());
+    }
 }

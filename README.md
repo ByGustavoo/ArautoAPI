@@ -48,7 +48,7 @@
 | 2 | Usuários do sistema e dados do condomínio | Construída |
 | 3 | Unidades, moradores e veículos | Construída |
 | 4 | Autorizações e bloqueios | Construída |
-| 5 | Portaria, Consulta, Registrar entrada e Entradas | A fazer |
+| 5 | Portaria, Consulta, Registrar entrada e Entradas | Construída |
 | 6 | Encomendas | A fazer |
 | 7 | Passagem de turno | A fazer |
 | 8 | Registro de ações, Dashboard e Relatórios | A fazer |
@@ -152,12 +152,21 @@ produção começa vazio, e essa pasta fica fora do jar.
 | `DELETE /v1/unidades/{chave}/veiculos/{id}` | Remove um veículo |
 | `GET /v1/autorizacoes` | Lista as autorizações que não terminaram |
 | `GET /v1/autorizacoes/esperados` | Lista quem é esperado hoje e ainda não entrou |
+| `GET /v1/autorizacoes/{id}/pessoa` | Busca a pessoa de uma autorização |
 | `POST /v1/autorizacoes` | Autoriza uma pessoa |
 | `PUT /v1/autorizacoes/{id}` | Edita uma autorização |
 | `DELETE /v1/autorizacoes/{id}` | Cancela uma autorização |
 | `GET /v1/bloqueios` | Lista os bloqueios, com a última tentativa de entrada |
 | `POST /v1/bloqueios` | Bloqueia uma pessoa, uma placa ou as duas |
 | `POST /v1/bloqueios/{id}/desbloqueio` | Desbloqueia |
+| `GET /v1/portaria/painel` | Busca o painel da Portaria |
+| `GET /v1/portaria/resumo` | Busca os números do menu e do sino |
+| `GET /v1/consultas?busca=` | Busca pessoas por nome ou placa |
+| `GET /v1/consultas/pessoa?nome=` | Busca um visitante pelo nome inteiro |
+| `GET /v1/entradas?dia=` | Busca as entradas de um dia |
+| `POST /v1/entradas` | Registra uma entrada |
+| `POST /v1/entradas/negadas` | Registra uma entrada negada |
+| `POST /v1/entradas/{id}/anulacao` | Anula uma entrada registrada por engano |
 
 Toda chamada que grava leva no cabeçalho `X-XSRF-TOKEN` o valor do cookie `XSRF-TOKEN`, criado na
 primeira resposta da API.

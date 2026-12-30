@@ -33,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -56,22 +57,34 @@ public class UnidadeService {
 
     @Transactional(readOnly = true)
     public List<UnidadeDaListaResponse> listar() {
-        var moradores = agrupar(moradorRepository.findAllByOrderByTitularDescOrdem(), Morador::getUnidade);
-        var veiculos = agrupar(veiculoRepository.findAllByOrderByOrdem(), Veiculo::getUnidade);
         var pendentes = encomendaRepository.contarPendentesPorUnidade()
                 .stream()
                 .collect(Collectors.toMap(TotalDaUnidadeDTO::idUnidade, TotalDaUnidadeDTO::total));
 
-        return unidadeRepository.findAll()
+        return detalharTodas()
+                .entrySet()
+                .stream()
+                .map(unidade -> unidadeMapper.toUnidadeDaListaResponse(
+                        unidade.getValue(),
+                        pendentes.getOrDefault(unidade.getKey().getId(), 0L).intValue()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Unidade, UnidadeResponse> detalharTodas() {
+        var moradores = agrupar(moradorRepository.findAllByOrderByTitularDescOrdem(), Morador::getUnidade);
+        var veiculos = agrupar(veiculoRepository.findAllByOrderByOrdem(), Veiculo::getUnidade);
+        var unidades = new LinkedHashMap<Unidade, UnidadeResponse>();
+
+        unidadeRepository.findAll()
                 .stream()
                 .sorted(Comparator.comparing(Unidade::getEndereco, EnderecoUtil.ORDEM))
-                .map(unidade -> unidadeMapper.toUnidadeDaListaResponse(
-                        unidadeMapper.toResponse(
-                                unidade,
-                                moradores.getOrDefault(unidade.getId(), List.of()),
-                                veiculos.getOrDefault(unidade.getId(), List.of())),
-                        pendentes.getOrDefault(unidade.getId(), 0L).intValue()))
-                .toList();
+                .forEach(unidade -> unidades.put(unidade, unidadeMapper.toResponse(
+                        unidade,
+                        moradores.getOrDefault(unidade.getId(), List.of()),
+                        veiculos.getOrDefault(unidade.getId(), List.of()))));
+
+        return unidades;
     }
 
     @Transactional(readOnly = true)

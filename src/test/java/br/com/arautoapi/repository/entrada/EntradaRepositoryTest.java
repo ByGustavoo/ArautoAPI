@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.OffsetDateTime;
+import java.util.Set;
 
 @SpringBootTest
 class EntradaRepositoryTest extends AbstractTest {
@@ -40,5 +41,15 @@ class EntradaRepositoryTest extends AbstractTest {
     @Test
     void buscarUltimasNegadasPorBloqueioTest() {
         Assertions.assertDoesNotThrow(() -> entradaRepository.buscarUltimasNegadasPorBloqueio());
+    }
+
+    @Test
+    void buscarNoPeriodoTest() {
+        Assertions.assertDoesNotThrow(() -> entradaRepository.buscarNoPeriodo(OffsetDateTime.now().minusDays(1), OffsetDateTime.now()));
+    }
+
+    @Test
+    void buscarVisitasTest() {
+        Assertions.assertDoesNotThrow(() -> entradaRepository.buscarVisitas(Set.of("carlos souza"), Set.of()));
     }
 }

@@ -5,6 +5,7 @@ import br.com.arautoapi.exceptions.UsuarioSemAcessoException;
 import br.com.arautoapi.model.dto.sessao.ExpiracaoSessaoDTO;
 import br.com.arautoapi.model.dto.sessao.SessaoAbertaDTO;
 import br.com.arautoapi.model.dto.sessao.SessaoRequest;
+import br.com.arautoapi.model.dto.turno.TurnoRequest;
 import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
 import br.com.arautoapi.model.entity.sessao.Sessao;
 import br.com.arautoapi.model.entity.usuario.Usuario;
@@ -13,6 +14,7 @@ import br.com.arautoapi.model.mapper.usuario.UsuarioMapper;
 import br.com.arautoapi.repository.sessao.SessaoRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import br.com.arautoapi.service.turno.TurnoService;
+import br.com.arautoapi.service.usuario.PermissaoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -43,6 +45,7 @@ public class SessaoService {
     private final SessaoMapper sessaoMapper;
     private final TurnoService turnoService;
     private final UsuarioMapper usuarioMapper;
+    private final PermissaoService permissaoService;
     private final SessaoRepository sessaoRepository;
     private final UsuarioRepository usuarioRepository;
 
@@ -53,6 +56,16 @@ public class SessaoService {
         turnoService.assumir(usuario);
 
         return abrir(usuario);
+    }
+
+    @Transactional
+    public SessaoAbertaDTO passarTurno(TurnoRequest turnoRequest, SessaoAbertaDTO sessaoAtual) {
+        usuarioRepository.travar();
+        var autor = permissaoService.buscarUsuario(sessaoAtual.usuario());
+        var proximo = turnoService.passar(turnoRequest.idPorteiro(), autor);
+        deletar(sessaoAtual.token());
+
+        return abrir(proximo);
     }
 
     @Transactional

@@ -2,7 +2,9 @@ package br.com.arautoapi.service.sessao;
 
 import br.com.arautoapi.config.AbstractTest;
 import br.com.arautoapi.exceptions.UsuarioSemAcessoException;
+import br.com.arautoapi.model.dto.sessao.SessaoAbertaDTO;
 import br.com.arautoapi.model.dto.sessao.SessaoRequest;
+import br.com.arautoapi.model.dto.turno.TurnoRequest;
 import br.com.arautoapi.model.entity.autoria.Autoria;
 import br.com.arautoapi.model.entity.sessao.Sessao;
 import br.com.arautoapi.repository.sessao.SessaoRepository;
@@ -128,5 +130,15 @@ class SessaoServiceTest extends AbstractTest {
     private OffsetDateTime ultimoUso() {
         entityManager.clear();
         return buscar(sessaoRepository, sessao -> sessao.getUsuario().getNome().equals("Helena Prado")).getUltimoUso();
+    }
+
+    @Test
+    void passarTurnoTest() {
+        var token = abrir("Marcos Ribeiro", sessao -> {});
+        var nova = sessaoService.passarTurno(new TurnoRequest(logado("Joana Melo").id()), new SessaoAbertaDTO(token, logado("Marcos Ribeiro")));
+
+        Assertions.assertEquals("Joana Melo", nova.usuario().nome());
+        Assertions.assertTrue(sessaoService.buscar(token, true).isEmpty());
+        Assertions.assertEquals("Joana Melo", sessaoService.buscar(nova.token(), true).orElseThrow().nome());
     }
 }

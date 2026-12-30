@@ -15,10 +15,12 @@ import br.com.arautoapi.exceptions.NomeRepetidoException;
 import br.com.arautoapi.exceptions.PermissaoNegadaException;
 import br.com.arautoapi.exceptions.PlacaBloqueadaException;
 import br.com.arautoapi.exceptions.PlacaRepetidaException;
+import br.com.arautoapi.exceptions.PorteiroInvalidoException;
 import br.com.arautoapi.exceptions.PrazoDeAnulacaoEncerradoException;
 import br.com.arautoapi.exceptions.PreparacaoIncompletaException;
 import br.com.arautoapi.exceptions.ProprioUsuarioException;
 import br.com.arautoapi.exceptions.RamalRepetidoException;
+import br.com.arautoapi.exceptions.RecadoNaoEncontradoException;
 import br.com.arautoapi.exceptions.SistemaJaPreparadoException;
 import br.com.arautoapi.exceptions.TitularObrigatorioException;
 import br.com.arautoapi.exceptions.UnidadeComHistoricoException;
@@ -316,6 +318,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
+    @ExceptionHandler(RecadoNaoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> handleRecadoNaoEncontradoException(RecadoNaoEncontradoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Recado Não Encontrado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/recado-nao-encontrado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
 
@@ -545,6 +560,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 "Encomenda Já Retirada!",
                 pHttpServletRequest.getRequestURI(),
                 "/ArautoAPI/problems/encomenda-ja-retirada",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(PorteiroInvalidoException.class)
+    public ResponseEntity<ErrorResponse> handlePorteiroInvalidoException(PorteiroInvalidoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Porteiro Inválido!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/porteiro-invalido",
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);

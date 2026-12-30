@@ -20,15 +20,13 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class SessaoFilter extends OncePerRequestFilter {
 
-    public static final String COOKIE = "ARAUTO_SESSAO";
-
     private final SessaoService sessaoService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         var contaComoUso = !Boolean.parseBoolean(request.getHeader("X-Atualizacao-Automatica"));
 
-        Optional.ofNullable(WebUtils.getCookie(request, COOKIE))
+        Optional.ofNullable(WebUtils.getCookie(request, SessaoCookie.NOME))
                 .map(Cookie::getValue)
                 .flatMap(token -> sessaoService.buscar(token, contaComoUso))
                 .ifPresent(this::autenticar);

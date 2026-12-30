@@ -25,6 +25,10 @@ public record AcaoDTO(
 
 ) {
 
+    public static AcaoDTO sobreRecadoNovo() {
+        return new AcaoDTO(TipoAcao.TURNO, "Deixou um recado para", "o próximo turno", null, List.of(), List.of());
+    }
+
     public static AcaoDTO semAlvo(TipoAcao tipo, String descricao) {
         return new AcaoDTO(tipo, descricao, null, null, List.of(), List.of());
     }

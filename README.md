@@ -50,7 +50,7 @@
 | 4 | Autorizações e bloqueios | Construída |
 | 5 | Portaria, Consulta, Registrar entrada e Entradas | Construída |
 | 6 | Encomendas | Construída |
-| 7 | Passagem de turno | A fazer |
+| 7 | Passagem de turno | Construída |
 | 8 | Registro de ações, Dashboard e Relatórios | A fazer |
 | 9 | Revisão geral com dois perfis ao mesmo tempo | A fazer |
 
@@ -170,6 +170,12 @@ produção começa vazio, e essa pasta fica fora do jar.
 | `GET /v1/encomendas` | Lista as encomendas pendentes e as retiradas dos últimos 30 dias |
 | `POST /v1/encomendas` | Registra a chegada de uma encomenda |
 | `POST /v1/encomendas/{id}/retirada` | Registra quem retirou a encomenda |
+| `GET /v1/turnos/atual` | Busca a tela de Recados e os números do turno |
+| `POST /v1/turnos` | Passa o turno e troca a sessão |
+| `POST /v1/recados` | Escreve um recado |
+| `POST /v1/recados/leituras` | Marca recados como lidos |
+| `POST /v1/recados/{id}/resolucao` | Resolve um recado |
+| `DELETE /v1/recados/{id}/resolucao` | Reabre um recado |
 
 Toda chamada que grava leva no cabeçalho `X-XSRF-TOKEN` o valor do cookie `XSRF-TOKEN`, criado na
 primeira resposta da API.

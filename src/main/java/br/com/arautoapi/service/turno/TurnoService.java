@@ -2,12 +2,15 @@ package br.com.arautoapi.service.turno;
 
 import br.com.arautoapi.enums.PerfilUsuario;
 import br.com.arautoapi.enums.TipoAcao;
+import br.com.arautoapi.exceptions.PermissaoNegadaException;
+import br.com.arautoapi.exceptions.PorteiroInvalidoException;
 import br.com.arautoapi.model.dto.acao.AcaoDTO;
 import br.com.arautoapi.model.dto.turno.TurnoResponse;
 import br.com.arautoapi.model.entity.turno.Turno;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import br.com.arautoapi.model.mapper.turno.TurnoMapper;
 import br.com.arautoapi.repository.turno.TurnoRepository;
+import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import br.com.arautoapi.service.acao.AcaoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -23,6 +27,7 @@ public class TurnoService {
     private final TurnoMapper turnoMapper;
     private final AcaoService acaoService;
     private final TurnoRepository turnoRepository;
+    private final UsuarioRepository usuarioRepository;
 
     @Transactional(readOnly = true)
     public Optional<TurnoResponse> buscarAtual() {
@@ -40,6 +45,23 @@ public class TurnoService {
 
         trocar(anterior, usuario);
         acaoService.salvar(montarAcao(anterior), usuario);
+    }
+
+    @Transactional
+    public Usuario passar(UUID idPorteiro, Usuario autor) {
+        turnoRepository.travar();
+        var atual = turnoRepository.findByFimIsNull()
+                .filter(turno -> turno.getPorteiro().getId().equals(autor.getId()))
+                .orElseThrow(() -> new PermissaoNegadaException("Só quem está na portaria pode passar o turno!"));
+        var proximo = usuarioRepository.findByIdAndAtivoTrue(idPorteiro)
+                .filter(usuario -> usuario.getPerfil() == PerfilUsuario.PORTEIRO)
+                .filter(usuario -> !usuario.getId().equals(autor.getId()))
+                .orElseThrow(() -> new PorteiroInvalidoException("Escolha um porteiro que possa entrar!"));
+
+        trocar(atual, proximo);
+        acaoService.salvar(AcaoDTO.sobrePessoa(TipoAcao.TURNO, "Passou o turno para", proximo.getNome()), autor);
+
+        return proximo;
     }
 
     @Transactional

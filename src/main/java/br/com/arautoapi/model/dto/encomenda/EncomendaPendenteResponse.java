@@ -31,4 +31,8 @@ public record EncomendaPendenteResponse(
         @Schema(description = "Dias no calendário entre a chegada e hoje")
         int diasParada
 
-) {}
+) {
+    public boolean estaParada() {
+        return diasParada >= 7;
+    }
+}

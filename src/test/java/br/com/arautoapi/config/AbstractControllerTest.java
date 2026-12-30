@@ -42,7 +42,7 @@ public abstract class AbstractControllerTest extends AbstractTest {
 
     protected Cookie entrarComo(String nome) {
         var usuario = buscar(usuarioRepository, candidato -> candidato.getNome().equals(nome));
-        return new Cookie(SessaoFilter.COOKIE, sessaoService.salvar(new SessaoRequest(usuario.getId())).token());
+        return new Cookie(SessaoCookie.NOME, sessaoService.salvar(new SessaoRequest(usuario.getId())).token());
     }
 
     protected void testGet(String url, Cookie sessao) throws Exception {

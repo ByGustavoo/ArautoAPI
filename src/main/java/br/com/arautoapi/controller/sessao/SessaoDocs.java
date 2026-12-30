@@ -1,6 +1,6 @@
 package br.com.arautoapi.controller.sessao;
 
-import br.com.arautoapi.config.SessaoFilter;
+import br.com.arautoapi.config.SessaoCookie;
 import br.com.arautoapi.exceptions.dto.ErrorResponse;
 import br.com.arautoapi.model.dto.sessao.SessaoRequest;
 import br.com.arautoapi.model.dto.sessao.SessaoResponse;
@@ -99,5 +99,5 @@ public interface SessaoDocs {
     })
     ResponseEntity<Void> deletarSessao(
             @Parameter(hidden = true)
-            @CookieValue(name = SessaoFilter.COOKIE, required = false) String token);
+            @CookieValue(name = SessaoCookie.NOME, required = false) String token);
 }

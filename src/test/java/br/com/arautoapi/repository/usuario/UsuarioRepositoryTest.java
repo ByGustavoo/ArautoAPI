@@ -1,11 +1,12 @@
 package br.com.arautoapi.repository.usuario;
 
 import br.com.arautoapi.config.AbstractTest;
-import br.com.arautoapi.enums.PerfilUsuario;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+
+import java.util.UUID;
 
 @SpringBootTest
 class UsuarioRepositoryTest extends AbstractTest {
@@ -14,12 +15,27 @@ class UsuarioRepositoryTest extends AbstractTest {
     private UsuarioRepository usuarioRepository;
 
     @Test
-    void existsByPerfilTest() {
-        Assertions.assertDoesNotThrow(() -> usuarioRepository.existsByPerfil(PerfilUsuario.SINDICO));
+    void findByAtivoTrueOrderByOrdemTest() {
+        Assertions.assertDoesNotThrow(() -> usuarioRepository.findByAtivoTrueOrderByOrdem());
     }
 
     @Test
-    void findByUsuarioAndAtivoTrueTest() {
-        Assertions.assertDoesNotThrow(() -> usuarioRepository.findByUsuarioAndAtivoTrue("marcos.ribeiro"));
+    void travarTest() {
+        Assertions.assertDoesNotThrow(() -> usuarioRepository.travar());
+    }
+
+    @Test
+    void findAllComNomesAnterioresByTest() {
+        Assertions.assertDoesNotThrow(() -> usuarioRepository.findAllComNomesAnterioresBy());
+    }
+
+    @Test
+    void findAllByOrderByAtivoDescPerfilDescOrdemTest() {
+        Assertions.assertDoesNotThrow(() -> usuarioRepository.findAllByOrderByAtivoDescPerfilDescOrdem());
+    }
+
+    @Test
+    void findByIdAndAtivoTrueTest() {
+        Assertions.assertDoesNotThrow(() -> usuarioRepository.findByIdAndAtivoTrue(UUID.randomUUID()));
     }
 }

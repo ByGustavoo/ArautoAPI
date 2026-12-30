@@ -2,35 +2,39 @@ package br.com.arautoapi.controller.sessao;
 
 import br.com.arautoapi.config.AbstractControllerTest;
 import br.com.arautoapi.config.SessaoFilter;
+import br.com.arautoapi.repository.condominio.CondominioRepository;
+import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.UUID;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 class SessaoControllerTest extends AbstractControllerTest {
 
-    private String salvarSenhaRequest;
     private String salvarSessaoRequest;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private CondominioRepository condominioRepository;
 
     @BeforeEach
     void setUp() throws IOException {
-        if (salvarSenhaRequest == null) {
-            salvarSenhaRequest = new String(Files.readAllBytes(Paths.get("src/test/resources/requests/sessao/salvarSenhaRequest.json")));
-        }
-
         if (salvarSessaoRequest == null) {
             salvarSessaoRequest = new String(Files.readAllBytes(Paths.get("src/test/resources/requests/sessao/salvarSessaoRequest.json")));
         }
@@ -38,74 +42,72 @@ class SessaoControllerTest extends AbstractControllerTest {
 
     @Test
     void buscarSessaoTest() throws Exception {
-        testGet("/v1/sessao", entrarComo("marcos.ribeiro"));
+        mockMvc.perform(get("/v1/sessao").cookie(entrarComo("Marcos Ribeiro")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.preparado").value(true))
+                .andExpect(jsonPath("$.usuario.nome").value("Marcos Ribeiro"))
+                .andExpect(jsonPath("$.usuario.turno").value("06h às 18h"));
     }
 
     @Test
     void buscarSessaoSemEntrarTest() throws Exception {
         mockMvc.perform(get("/v1/sessao"))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.preparado").value(true))
+                .andExpect(jsonPath("$.usuario").value(nullValue()));
+    }
+
+    @Test
+    void buscarSessaoSemPrepararTest() throws Exception {
+        condominioRepository.deleteAll();
+        condominioRepository.flush();
+
+        mockMvc.perform(get("/v1/sessao"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.preparado").value(false));
+    }
+
+    @Test
+    void listarQuemPodeEntrarTest() throws Exception {
+        mockMvc.perform(get("/v1/sessao/usuarios"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(5))
+                .andExpect(jsonPath("$[0].nome").value("Marcos Ribeiro"))
+                .andExpect(jsonPath("$[0].ultimoAcesso").doesNotExist());
     }
 
     @Test
     void salvarSessaoTest() throws Exception {
-        enviarPost("/v1/sessao", salvarSessaoRequest)
+        var idUsuario = buscar(usuarioRepository, usuario -> usuario.getNome().equals("Helena Prado")).getId();
+
+        enviarPost("/v1/sessao", salvarSessaoRequest.formatted(idUsuario))
                 .andExpect(status().isCreated())
                 .andExpect(cookie().httpOnly(SessaoFilter.COOKIE, true))
                 .andExpect(cookie().sameSite(SessaoFilter.COOKIE, "Strict"))
-                .andExpect(jsonPath("$.usuario.perfil").value("SINDICO"))
-                .andExpect(jsonPath("$.usuario.senha").doesNotExist())
-                .andExpect(jsonPath("$.senhaProvisoria").value(false));
+                .andExpect(jsonPath("$.perfil").value("SINDICO"));
     }
 
     @Test
-    void salvarSessaoComSenhaErradaTest() throws Exception {
-        enviarPost("/v1/sessao", salvarSessaoRequest.replace("guarita123", "outra"))
-                .andExpect(status().isUnauthorized())
+    void salvarSessaoSemAcessoTest() throws Exception {
+        enviarPost("/v1/sessao", salvarSessaoRequest.formatted(UUID.randomUUID()))
+                .andExpect(status().isConflict())
                 .andExpect(cookie().doesNotExist(SessaoFilter.COOKIE))
-                .andExpect(jsonPath("$.detail").value("Usuário ou senha incorretos!"));
-    }
-
-    @Test
-    void salvarSessaoComMuitosErrosTest() throws Exception {
-        var senhaErrada = salvarSessaoRequest.replace("guarita123", "outra");
-
-        for (var erro = 1; erro <= 4; erro++) {
-            enviarPost("/v1/sessao", senhaErrada).andExpect(status().isUnauthorized());
-        }
-
-        enviarPost("/v1/sessao", senhaErrada)
-                .andExpect(status().isTooManyRequests())
-                .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
-
-        enviarPost("/v1/sessao", salvarSessaoRequest)
-                .andExpect(status().isTooManyRequests())
-                .andExpect(header().exists(HttpHeaders.RETRY_AFTER));
+                .andExpect(jsonPath("$.detail").value("Esta pessoa não pode mais entrar!"));
     }
 
     @Test
     void salvarSessaoSemTokenCsrfTest() throws Exception {
-        mockMvc.perform(post("/v1/sessao").contentType(MediaType.APPLICATION_JSON).content(salvarSessaoRequest))
+        mockMvc.perform(post("/v1/sessao").contentType(MediaType.APPLICATION_JSON).content(salvarSessaoRequest.formatted(UUID.randomUUID())))
                 .andExpect(status().isForbidden());
     }
 
     @Test
-    void salvarSenhaTest() throws Exception {
-        enviarPost("/v1/sessao/senha", salvarSenhaRequest)
-                .andExpect(status().isCreated())
-                .andExpect(cookie().exists(SessaoFilter.COOKIE));
-
-        enviarPost("/v1/sessao/senha", salvarSenhaRequest)
-                .andExpect(status().isUnauthorized());
-    }
-
-    @Test
     void deletarSessaoTest() throws Exception {
-        var sessao = entrarComo("marcos.ribeiro");
+        var sessao = entrarComo("Marcos Ribeiro");
 
         testDelete("/v1/sessao", sessao);
 
         mockMvc.perform(get("/v1/sessao").cookie(sessao))
-                .andExpect(status().isNoContent());
+                .andExpect(jsonPath("$.usuario").value(nullValue()));
     }
 }

@@ -1,6 +1,9 @@
 package br.com.arautoapi.service.sessao;
 
 import br.com.arautoapi.config.AbstractTest;
+import br.com.arautoapi.exceptions.UsuarioSemAcessoException;
+import br.com.arautoapi.model.dto.sessao.SessaoRequest;
+import br.com.arautoapi.model.entity.autoria.Autoria;
 import br.com.arautoapi.model.entity.sessao.Sessao;
 import br.com.arautoapi.repository.sessao.SessaoRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
@@ -11,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.OffsetDateTime;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 @SpringBootTest
@@ -30,14 +34,22 @@ class SessaoServiceTest extends AbstractTest {
 
     @Test
     void salvarTest() {
-        var token = abrir("marcos.ribeiro", sessao -> {});
+        var token = abrir("Marcos Ribeiro", sessao -> {});
 
         Assertions.assertTrue(sessaoRepository.findAll().stream().noneMatch(sessao -> sessao.getToken().equals(token)));
     }
 
     @Test
+    void salvarSemAcessoTest() {
+        var otto = buscar(usuarioRepository, usuario -> usuario.getNome().equals("Otto Lins")).getId();
+
+        Assertions.assertThrows(UsuarioSemAcessoException.class, () -> sessaoService.salvar(new SessaoRequest(otto)));
+        Assertions.assertThrows(UsuarioSemAcessoException.class, () -> sessaoService.salvar(new SessaoRequest(UUID.randomUUID())));
+    }
+
+    @Test
     void buscarTest() {
-        var token = abrir("marcos.ribeiro", sessao -> {});
+        var token = abrir("Marcos Ribeiro", sessao -> {});
 
         Assertions.assertTrue(sessaoService.buscar(token, true).isPresent());
         Assertions.assertTrue(sessaoService.buscar("outro", true).isEmpty());
@@ -45,8 +57,8 @@ class SessaoServiceTest extends AbstractTest {
 
     @Test
     void buscarPorteiroDepoisDeDozeHorasTest() {
-        var dentro = abrir("marcos.ribeiro", sessao -> sessao.setDataCriacao(OffsetDateTime.now().minusHours(12).plusMinutes(1)));
-        var fora = abrir("marcos.ribeiro", sessao -> sessao.setDataCriacao(OffsetDateTime.now().minusHours(12)));
+        var dentro = abrir("Marcos Ribeiro", sessao -> sessao.setDataCriacao(OffsetDateTime.now().minusHours(12).plusMinutes(1)));
+        var fora = abrir("Marcos Ribeiro", sessao -> sessao.setDataCriacao(OffsetDateTime.now().minusHours(12)));
 
         Assertions.assertTrue(sessaoService.buscar(dentro, true).isPresent());
         Assertions.assertTrue(sessaoService.buscar(fora, true).isEmpty());
@@ -54,8 +66,8 @@ class SessaoServiceTest extends AbstractTest {
 
     @Test
     void buscarSindicoParadoTest() {
-        var dentro = abrir("helena.prado", sessao -> sessao.setUltimoUso(OffsetDateTime.now().minusMinutes(29)));
-        var fora = abrir("helena.prado", sessao -> sessao.setUltimoUso(OffsetDateTime.now().minusMinutes(30)));
+        var dentro = abrir("Helena Prado", sessao -> sessao.setUltimoUso(OffsetDateTime.now().minusMinutes(29)));
+        var fora = abrir("Helena Prado", sessao -> sessao.setUltimoUso(OffsetDateTime.now().minusMinutes(30)));
 
         Assertions.assertTrue(sessaoService.buscar(dentro, true).isPresent());
         Assertions.assertTrue(sessaoService.buscar(fora, true).isEmpty());
@@ -64,7 +76,7 @@ class SessaoServiceTest extends AbstractTest {
     @Test
     void buscarSemContarComoUsoTest() {
         var parada = OffsetDateTime.now().minusMinutes(20);
-        var token = abrir("helena.prado", sessao -> sessao.setUltimoUso(parada));
+        var token = abrir("Helena Prado", sessao -> sessao.setUltimoUso(parada));
 
         sessaoService.buscar(token, false);
         Assertions.assertTrue(ultimoUso().isBefore(parada.plusMinutes(1)));
@@ -75,14 +87,17 @@ class SessaoServiceTest extends AbstractTest {
 
     @Test
     void buscarUsuarioDesativadoTest() {
-        var token = abrir("marcos.ribeiro", sessao -> sessao.getUsuario().setAtivo(false));
+        var token = abrir("Marcos Ribeiro", sessao -> {
+            sessao.getUsuario().setAtivo(false);
+            sessao.getUsuario().setDesativacao(new Autoria(null, OffsetDateTime.now()));
+        });
 
         Assertions.assertTrue(sessaoService.buscar(token, true).isEmpty());
     }
 
     @Test
     void deletarTest() {
-        var token = abrir("marcos.ribeiro", sessao -> {});
+        var token = abrir("Marcos Ribeiro", sessao -> {});
 
         sessaoService.deletar(token);
         Assertions.assertTrue(sessaoService.buscar(token, true).isEmpty());
@@ -91,19 +106,19 @@ class SessaoServiceTest extends AbstractTest {
     @Test
     void deletarExpiradasTest() {
         sessaoRepository.deleteAll();
-        abrir("marcos.ribeiro", sessao -> sessao.setUltimoUso(OffsetDateTime.now().minusHours(2)));
-        abrir("marcos.ribeiro", sessao -> sessao.setDataCriacao(OffsetDateTime.now().minusHours(13)));
-        abrir("helena.prado", sessao -> sessao.setDataCriacao(OffsetDateTime.now().minusHours(13)));
-        abrir("helena.prado", sessao -> sessao.setUltimoUso(OffsetDateTime.now().minusHours(2)));
+        abrir("Marcos Ribeiro", sessao -> sessao.setUltimoUso(OffsetDateTime.now().minusHours(2)));
+        abrir("Marcos Ribeiro", sessao -> sessao.setDataCriacao(OffsetDateTime.now().minusHours(13)));
+        abrir("Helena Prado", sessao -> sessao.setDataCriacao(OffsetDateTime.now().minusHours(13)));
+        abrir("Helena Prado", sessao -> sessao.setUltimoUso(OffsetDateTime.now().minusHours(2)));
 
         sessaoService.deletarExpiradas();
         Assertions.assertEquals(2, sessaoRepository.count());
     }
 
-    private String abrir(String login, Consumer<Sessao> ajustar) {
-        var usuario = buscar(usuarioRepository, candidato -> candidato.getUsuario().equals(login));
+    private String abrir(String nome, Consumer<Sessao> ajustar) {
+        var usuario = buscar(usuarioRepository, candidato -> candidato.getNome().equals(nome));
         var existentes = sessaoRepository.findAll();
-        var token = sessaoService.salvar(usuario).token();
+        var token = sessaoService.salvar(new SessaoRequest(usuario.getId())).token();
 
         ajustar.accept(buscar(sessaoRepository, sessao -> !existentes.contains(sessao)));
         entityManager.flush();
@@ -112,6 +127,6 @@ class SessaoServiceTest extends AbstractTest {
 
     private OffsetDateTime ultimoUso() {
         entityManager.clear();
-        return buscar(sessaoRepository, sessao -> sessao.getUsuario().getUsuario().equals("helena.prado")).getUltimoUso();
+        return buscar(sessaoRepository, sessao -> sessao.getUsuario().getNome().equals("Helena Prado")).getUltimoUso();
     }
 }

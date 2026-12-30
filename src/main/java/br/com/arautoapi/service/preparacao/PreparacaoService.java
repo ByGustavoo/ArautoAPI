@@ -1,0 +1,90 @@
+package br.com.arautoapi.service.preparacao;
+
+import br.com.arautoapi.enums.PerfilUsuario;
+import br.com.arautoapi.exceptions.NomeRepetidoException;
+import br.com.arautoapi.exceptions.PreparacaoIncompletaException;
+import br.com.arautoapi.exceptions.SistemaJaPreparadoException;
+import br.com.arautoapi.model.dto.preparacao.PreparacaoRequest;
+import br.com.arautoapi.model.dto.sessao.SessaoResponse;
+import br.com.arautoapi.model.dto.usuario.UsuarioRequest;
+import br.com.arautoapi.model.entity.usuario.Usuario;
+import br.com.arautoapi.model.mapper.condominio.CondominioMapper;
+import br.com.arautoapi.model.mapper.usuario.UsuarioMapper;
+import br.com.arautoapi.repository.condominio.CondominioRepository;
+import br.com.arautoapi.repository.usuario.UsuarioRepository;
+import br.com.arautoapi.util.TextoUtil;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PreparacaoService {
+
+    private final UsuarioMapper usuarioMapper;
+    private final CondominioMapper condominioMapper;
+    private final UsuarioRepository usuarioRepository;
+    private final CondominioRepository condominioRepository;
+
+    @Transactional(readOnly = true)
+    public boolean foiPreparado() {
+        return condominioRepository.count() > 0;
+    }
+
+    @Transactional
+    public SessaoResponse salvar(PreparacaoRequest preparacaoRequest) {
+        condominioRepository.travar();
+        validarPrimeiraVez();
+        validarPessoas(preparacaoRequest);
+
+        var sindicos = salvarUsuarios(preparacaoRequest.sindicos(), PerfilUsuario.SINDICO);
+        salvarUsuarios(preparacaoRequest.porteiros(), PerfilUsuario.PORTEIRO);
+        condominioRepository.save(condominioMapper.toEntity(preparacaoRequest, sindicos.getFirst()));
+
+        log.info("Sistema preparado!");
+        return new SessaoResponse(true, null);
+    }
+
+    private void validarPrimeiraVez() {
+        if (condominioRepository.count() > 0) {
+            log.error("O sistema já foi preparado!");
+            throw new SistemaJaPreparadoException("O sistema já foi preparado!");
+        }
+    }
+
+    private void validarPessoas(PreparacaoRequest preparacaoRequest) {
+        if (semNinguem(preparacaoRequest.sindicos())) {
+            log.error("Preparação sem síndico!");
+            throw new PreparacaoIncompletaException("Informe pelo menos um síndico!");
+        }
+
+        if (semNinguem(preparacaoRequest.porteiros())) {
+            log.error("Preparação sem porteiro!");
+            throw new PreparacaoIncompletaException("Informe pelo menos um porteiro!");
+        }
+
+        validarRepetidos(Stream.concat(preparacaoRequest.sindicos().stream(), preparacaoRequest.porteiros().stream()).toList());
+    }
+
+    private boolean semNinguem(List<String> nomes) {
+        return nomes == null || nomes.isEmpty();
+    }
+
+    private void validarRepetidos(List<String> nomes) {
+        if (nomes.stream().map(TextoUtil::normalizar).distinct().count() < nomes.size()) {
+            log.error("Preparação com nome repetido!");
+            throw new NomeRepetidoException("Este nome já foi colocado!");
+        }
+    }
+
+    private List<Usuario> salvarUsuarios(List<String> nomes, PerfilUsuario perfil) {
+        return usuarioRepository.saveAll(nomes.stream()
+                .map(nome -> usuarioMapper.toEntity(new UsuarioRequest(nome, perfil, null), null))
+                .toList());
+    }
+}

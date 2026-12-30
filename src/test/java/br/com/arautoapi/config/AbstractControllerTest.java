@@ -1,5 +1,6 @@
 package br.com.arautoapi.config;
 
+import br.com.arautoapi.model.dto.sessao.SessaoRequest;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import br.com.arautoapi.service.sessao.SessaoService;
 import jakarta.servlet.http.Cookie;
@@ -13,6 +14,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -35,9 +40,9 @@ public abstract class AbstractControllerTest extends AbstractTest {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-    protected Cookie entrarComo(String login) {
-        var usuario = buscar(usuarioRepository, candidato -> candidato.getUsuario().equals(login));
-        return new Cookie(SessaoFilter.COOKIE, sessaoService.salvar(usuario).token());
+    protected Cookie entrarComo(String nome) {
+        var usuario = buscar(usuarioRepository, candidato -> candidato.getNome().equals(nome));
+        return new Cookie(SessaoFilter.COOKIE, sessaoService.salvar(new SessaoRequest(usuario.getId())).token());
     }
 
     protected void testGet(String url, Cookie sessao) throws Exception {
@@ -50,6 +55,26 @@ public abstract class AbstractControllerTest extends AbstractTest {
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(requestBody));
+    }
+
+    protected ResultActions enviarPost(String url, String requestBody, Cookie sessao) throws Exception {
+        return mockMvc.perform(post(url)
+                .with(csrf())
+                .cookie(sessao)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody));
+    }
+
+    protected ResultActions enviarPut(String url, String requestBody, Cookie sessao) throws Exception {
+        return mockMvc.perform(put(url)
+                .with(csrf())
+                .cookie(sessao)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody));
+    }
+
+    protected String lerRequest(String caminho) throws IOException {
+        return new String(Files.readAllBytes(Paths.get("src/test/resources/requests/" + caminho)));
     }
 
     protected void testDelete(String url, Cookie sessao) throws Exception {

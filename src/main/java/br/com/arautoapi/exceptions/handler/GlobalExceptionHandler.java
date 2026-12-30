@@ -1,9 +1,14 @@
 package br.com.arautoapi.exceptions.handler;
 
-import br.com.arautoapi.exceptions.CredenciaisInvalidasException;
-import br.com.arautoapi.exceptions.MuitasTentativasException;
-import br.com.arautoapi.exceptions.SenhaJaTrocadaException;
-import br.com.arautoapi.exceptions.SenhaRepetidaException;
+import br.com.arautoapi.exceptions.NomeRepetidoException;
+import br.com.arautoapi.exceptions.PermissaoNegadaException;
+import br.com.arautoapi.exceptions.PreparacaoIncompletaException;
+import br.com.arautoapi.exceptions.ProprioUsuarioException;
+import br.com.arautoapi.exceptions.SistemaJaPreparadoException;
+import br.com.arautoapi.exceptions.UsuarioDesativadoException;
+import br.com.arautoapi.exceptions.UsuarioJaAtivoException;
+import br.com.arautoapi.exceptions.UsuarioNaoEncontradoException;
+import br.com.arautoapi.exceptions.UsuarioSemAcessoException;
 import br.com.arautoapi.exceptions.dto.ErrorResponse;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,7 +16,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -63,6 +67,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 pHttpServletRequest.getRequestURI(),
                 "/ArautoAPI/problems/acesso-negado",
                 "Você não tem permissão para fazer isso!");
+
+        escrever(response, pHttpServletResponse);
+    }
+
+    public void recusarRede(HttpServletRequest pHttpServletRequest, HttpServletResponse pHttpServletResponse) throws IOException {
+        log.warn("Endereço fora da rede permitida: {}", pHttpServletRequest.getRemoteAddr());
+
+        var response = new ErrorResponse(
+                HttpStatus.FORBIDDEN.value(),
+                "Computador não Permitido!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/computador-nao-permitido",
+                "Este computador não pode abrir o sistema!");
 
         escrever(response, pHttpServletResponse);
     }
@@ -121,17 +138,17 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.badRequest().body(response);
     }
 
-    @ExceptionHandler(CredenciaisInvalidasException.class)
-    public ResponseEntity<ErrorResponse> handleCredenciaisInvalidasException(CredenciaisInvalidasException ex, HttpServletRequest pHttpServletRequest) {
+    @ExceptionHandler(PermissaoNegadaException.class)
+    public ResponseEntity<ErrorResponse> handlePermissaoNegadaException(PermissaoNegadaException ex, HttpServletRequest pHttpServletRequest) {
 
         var response = new ErrorResponse(
-                HttpStatus.UNAUTHORIZED.value(),
-                "Credenciais Inválidas!",
+                HttpStatus.FORBIDDEN.value(),
+                "Permissão Negada!",
                 pHttpServletRequest.getRequestURI(),
-                "/ArautoAPI/problems/credenciais-invalidas",
+                "/ArautoAPI/problems/permissao-negada",
                 ex.getMessage());
 
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
@@ -160,6 +177,19 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
+    @ExceptionHandler(UsuarioNaoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> handleUsuarioNaoEncontradoException(UsuarioNaoEncontradoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                "Usuário não Encontrado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/usuario-nao-encontrado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
 
@@ -173,14 +203,66 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(response);
     }
 
-    @ExceptionHandler(SenhaJaTrocadaException.class)
-    public ResponseEntity<ErrorResponse> handleSenhaJaTrocadaException(SenhaJaTrocadaException ex, HttpServletRequest pHttpServletRequest) {
+    @ExceptionHandler(NomeRepetidoException.class)
+    public ResponseEntity<ErrorResponse> handleNomeRepetidoException(NomeRepetidoException ex, HttpServletRequest pHttpServletRequest) {
 
         var response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
-                "Senha já Trocada!",
+                "Nome Repetido!",
                 pHttpServletRequest.getRequestURI(),
-                "/ArautoAPI/problems/senha-ja-trocada",
+                "/ArautoAPI/problems/nome-repetido",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(UsuarioSemAcessoException.class)
+    public ResponseEntity<ErrorResponse> handleUsuarioSemAcessoException(UsuarioSemAcessoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Usuário sem Acesso!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/usuario-sem-acesso",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(SistemaJaPreparadoException.class)
+    public ResponseEntity<ErrorResponse> handleSistemaJaPreparadoException(SistemaJaPreparadoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Sistema já Preparado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/sistema-ja-preparado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(UsuarioDesativadoException.class)
+    public ResponseEntity<ErrorResponse> handleUsuarioDesativadoException(UsuarioDesativadoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Usuário Desativado!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/usuario-desativado",
+                ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+
+    @ExceptionHandler(UsuarioJaAtivoException.class)
+    public ResponseEntity<ErrorResponse> handleUsuarioJaAtivoException(UsuarioJaAtivoException ex, HttpServletRequest pHttpServletRequest) {
+
+        var response = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                "Usuário já Ativo!",
+                pHttpServletRequest.getRequestURI(),
+                "/ArautoAPI/problems/usuario-ja-ativo",
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
@@ -214,32 +296,30 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(response);
     }
 
-    @ExceptionHandler(SenhaRepetidaException.class)
-    public ResponseEntity<ErrorResponse> handleSenhaRepetidaException(SenhaRepetidaException ex, HttpServletRequest pHttpServletRequest) {
+    @ExceptionHandler(PreparacaoIncompletaException.class)
+    public ResponseEntity<ErrorResponse> handlePreparacaoIncompletaException(PreparacaoIncompletaException ex, HttpServletRequest pHttpServletRequest) {
 
         var response = new ErrorResponse(
                 HttpStatus.UNPROCESSABLE_CONTENT.value(),
-                "Senha Repetida!",
+                "Preparação Incompleta!",
                 pHttpServletRequest.getRequestURI(),
-                "/ArautoAPI/problems/senha-repetida",
+                "/ArautoAPI/problems/preparacao-incompleta",
                 ex.getMessage());
 
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(response);
     }
 
-    @ExceptionHandler(MuitasTentativasException.class)
-    public ResponseEntity<ErrorResponse> handleMuitasTentativasException(MuitasTentativasException ex, HttpServletRequest pHttpServletRequest) {
+    @ExceptionHandler(ProprioUsuarioException.class)
+    public ResponseEntity<ErrorResponse> handleProprioUsuarioException(ProprioUsuarioException ex, HttpServletRequest pHttpServletRequest) {
 
         var response = new ErrorResponse(
-                HttpStatus.TOO_MANY_REQUESTS.value(),
-                "Muitas Tentativas!",
+                HttpStatus.UNPROCESSABLE_CONTENT.value(),
+                "Mudança não Permitida!",
                 pHttpServletRequest.getRequestURI(),
-                "/ArautoAPI/problems/muitas-tentativas",
+                "/ArautoAPI/problems/proprio-usuario",
                 ex.getMessage());
 
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getEspera().plusMillis(999).toSeconds()))
-                .body(response);
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_CONTENT).body(response);
     }
 
     @ExceptionHandler(Exception.class)

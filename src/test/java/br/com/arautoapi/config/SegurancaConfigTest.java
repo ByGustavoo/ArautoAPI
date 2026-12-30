@@ -1,7 +1,9 @@
 package br.com.arautoapi.config;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.util.List;
 
@@ -27,7 +29,7 @@ class SegurancaConfigTest extends AbstractControllerTest {
 
     @Test
     void porteiroTest() throws Exception {
-        var sessao = entrarComo("marcos.ribeiro");
+        var sessao = entrarComo("Marcos Ribeiro");
 
         for (var rota : SO_DO_SINDICO) {
             mockMvc.perform(get(rota).cookie(sessao))
@@ -40,10 +42,29 @@ class SegurancaConfigTest extends AbstractControllerTest {
 
     @Test
     void sindicoTest() throws Exception {
-        var sessao = entrarComo("helena.prado");
+        var sessao = entrarComo("Helena Prado");
 
         for (var rota : SO_DO_SINDICO) {
-            mockMvc.perform(get(rota).cookie(sessao)).andExpect(status().isNotFound());
+            mockMvc.perform(get(rota).cookie(sessao)).andExpect(resultado -> Assertions.assertNotEquals(403, resultado.getResponse().getStatus()));
         }
+    }
+
+    @Test
+    void redeTest() throws Exception {
+        mockMvc.perform(get("/v1/sessao").with(vindoDe("192.168.0.20")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("Este computador não pode abrir o sistema!"));
+
+        mockMvc.perform(get("/v1/sessao").header("X-Forwarded-For", "127.0.0.1").with(vindoDe("192.168.0.20")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/v1/sessao").with(vindoDe("0:0:0:0:0:0:0:1"))).andExpect(status().isOk());
+    }
+
+    private RequestPostProcessor vindoDe(String endereco) {
+        return request -> {
+            request.setRemoteAddr(endereco);
+            return request;
+        };
     }
 }

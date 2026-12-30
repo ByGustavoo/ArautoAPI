@@ -1,8 +1,8 @@
 package br.com.arautoapi.service.acao;
 
 import br.com.arautoapi.model.dto.acao.AcaoDTO;
-import br.com.arautoapi.model.entity.acao.Acao;
 import br.com.arautoapi.model.entity.usuario.Usuario;
+import br.com.arautoapi.model.mapper.acao.AcaoMapper;
 import br.com.arautoapi.repository.acao.AcaoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -12,17 +12,11 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class AcaoService {
 
+    private final AcaoMapper acaoMapper;
     private final AcaoRepository acaoRepository;
 
     @Transactional
     public void salvar(AcaoDTO acaoDTO, Usuario usuario) {
-        var acao = new Acao();
-
-        acao.setUsuario(usuario);
-        acao.setTipo(acaoDTO.tipo());
-        acao.setAlvo(acaoDTO.alvo());
-        acao.setDescricao(acaoDTO.descricao());
-
-        acaoRepository.save(acao);
+        acaoRepository.save(acaoMapper.toEntity(acaoDTO, usuario));
     }
 }

@@ -10,10 +10,7 @@ server:
 arautoapi:
   sessao:
     cookie-seguro: false
-  primeiro-sindico:
-    nome: ${SINDICO_NOME:}
-    usuario: ${SINDICO_USUARIO:}
-    senha-provisoria: ${SINDICO_SENHA_PROVISORIA:}
+  rede-permitida: "${REDE_PERMITIDA:127.0.0.1,::1}"
 
 spring:
   application:

@@ -3,8 +3,8 @@
 ## O que é
 
 API do Arauto, sistema de portaria para condomínios. O front é o `D:\Projetos\ArautoWeb`. O que cada
-endpoint recebe, devolve e grava está no `ArautoAPI-contrato.md`, em `Downloads`. A Etapa 2 é feita em 9 partes, cada uma aprovada
-pelo usuário antes da próxima; o README mostra em qual está.
+endpoint recebe, devolve e grava está no `ArautoAPI-contrato.md`, em `Downloads`. A Etapa 2 é feita em 9 partes, cada uma em um PR; o
+merge só acontece com a action de testes verde. O README mostra em qual está.
 
 ## Tipo
 

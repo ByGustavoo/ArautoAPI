@@ -171,6 +171,9 @@ primeira resposta da API.
 
 Os testes usam o PostgreSQL de verdade, no banco `arauto_teste`, e desfazem o que gravam.
 
+Todo Pull Request para a `main` passa pela action `.github/workflows/workflow.yml`, que compila o projeto e roda os
+testes em um PostgreSQL 18 criado só para ela.
+
 <br>
 
 ## 📁 Estrutura

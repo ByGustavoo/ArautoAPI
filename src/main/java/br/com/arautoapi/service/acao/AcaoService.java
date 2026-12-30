@@ -21,6 +21,9 @@ public class AcaoService {
         acao.setUsuario(usuario);
         acao.setTipo(acaoDTO.tipo());
         acao.setAlvo(acaoDTO.alvo());
+        acao.setPlacas(acaoDTO.placas());
+        acao.setUnidade(acaoDTO.unidade());
+        acao.setPessoas(acaoDTO.pessoas());
         acao.setDescricao(acaoDTO.descricao());
 
         acaoRepository.save(acao);

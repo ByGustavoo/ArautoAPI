@@ -1,5 +1,6 @@
 package br.com.arautoapi.model.entity.condominio;
 
+import br.com.arautoapi.model.entity.autoria.Autoria;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -26,6 +27,11 @@ public class Condominio {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_cadastrado_por", nullable = false)
     private Usuario cadastradoPor;
+
+    @Embedded
+    @AttributeOverride(name = "em", column = @Column(name = "mudado_em"))
+    @AssociationOverride(name = "por", joinColumns = @JoinColumn(name = "id_mudado_por"))
+    private Autoria mudanca;
 
     @CreationTimestamp
     @Column(name = "data_criacao", nullable = false, updatable = false)

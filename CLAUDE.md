@@ -2,9 +2,8 @@
 
 ## O que é
 
-API do Arauto, sistema de portaria para condomínios. O front é o `D:\Projetos\GuaritaWeb` (repositório
-`ArautoWeb`; só a pasta mantém o nome antigo). As decisões do produto estão na seção 11 do
-`REQUISITOS.md` em `Downloads\Guarita-ideias-rodada-1`. A Etapa 2 é feita em 9 partes, cada uma aprovada
+API do Arauto, sistema de portaria para condomínios. O front é o `D:\Projetos\ArautoWeb`. O que cada
+endpoint recebe, devolve e grava está no `ArautoAPI-contrato.md`, em `Downloads`. A Etapa 2 é feita em 9 partes, cada uma aprovada
 pelo usuário antes da próxima; o README mostra em qual está.
 
 ## Tipo
@@ -47,6 +46,12 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
 - **Só um turno aberto e só um condomínio**, garantidos por índice único. O `pg_advisory_xact_lock` do
   `travar()` faz quem chega junto esperar e receber a recusa certa. O turno anterior é fechado com
   `saveAndFlush`, porque o Hibernate grava os novos antes de atualizar os antigos.
+- **Toda mudança em usuário começa por `UsuarioRepository.travar()`**, inclusive entrar no sistema, e depois confere
+  de novo quem está pedindo (`PermissaoService.buscarSindico`). Sem isso, dois síndicos que se desativassem ao mesmo
+  tempo deixariam o sistema sem nenhum. Quem também mexe no turno trava primeiro os usuários e depois o turno.
+- **Data e hora saem no horário do condomínio e sem segundos**, por `DataUtil.noHorarioDoCondominio` e `JsonConfig`.
+  O front lê o texto pela posição; com fuso ou `Z`, a tela mostraria a hora errada.
+- **"Quem e quando" é um `Autoria`** na entidade e um `AutoriaResponse` na saída.
 - **Só a rede da portaria abre o sistema.** `RedeFilter` compara o endereço da conexão com `REDE_PERMITIDA`
   (padrão: só o próprio computador) e ignora `X-Forwarded-For`, que qualquer um escreve. Com um servidor na
   frente da API, todas as chamadas chegam com o endereço dele: nesse caso, a regra vale também nele.

@@ -45,7 +45,7 @@
 | Parte | O que entrega | Situação |
 |---|---|---|
 | 1 | Projeto, banco, primeira vez, entrar sem senha, sair e permissões | Construída |
-| 2 | Usuários do sistema e dados do condomínio | A fazer |
+| 2 | Usuários do sistema e dados do condomínio | Construída |
 | 3 | Unidades, moradores e veículos | A fazer |
 | 4 | Autorizações e bloqueios | A fazer |
 | 5 | Portaria, Consulta, Registrar entrada e Entradas | A fazer |
@@ -132,6 +132,13 @@ produção começa vazio, e essa pasta fica fora do jar.
 | `POST /v1/preparacao` | Cadastra o condomínio, os síndicos e os porteiros na primeira vez |
 | `POST /v1/sessao` | Entra no sistema |
 | `DELETE /v1/sessao` | Sai do sistema |
+| `GET /v1/condominio` | Busca o condomínio, sem precisar entrar |
+| `PUT /v1/condominio` | Muda o nome do condomínio |
+| `GET /v1/usuarios` | Lista os usuários e quem está na portaria |
+| `POST /v1/usuarios` | Cria um usuário |
+| `PUT /v1/usuarios/{id}` | Edita um usuário |
+| `POST /v1/usuarios/{id}/desativacao` | Desativa um usuário |
+| `DELETE /v1/usuarios/{id}/desativacao` | Reativa um usuário |
 
 Toda chamada que grava leva no cabeçalho `X-XSRF-TOKEN` o valor do cookie `XSRF-TOKEN`, criado na
 primeira resposta da API.
@@ -166,7 +173,8 @@ src/main/java/br/com/arautoapi
 ├── exceptions                  # Exceções de negócio, dto e GlobalExceptionHandler
 ├── model                       # dto, entity e mapper (MapStruct)
 ├── repository                  # Repositórios Spring Data
-└── service                     # Regras de negócio
+├── service                     # Regras de negócio
+└── util                        # Funções de texto e de data usadas por mais de uma classe
 
 src/main/resources
 ├── application.yaml            # Configuração por perfil (dev, prod, test)

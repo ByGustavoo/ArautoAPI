@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.util.List;
+
 @SpringBootTest
 class TurnoServiceTest extends AbstractTest {
 
@@ -39,6 +41,7 @@ class TurnoServiceTest extends AbstractTest {
         var acao = buscar(acaoRepository, Acao.class::isInstance);
         Assertions.assertEquals("Joana Melo", quemEstaNaPortaria());
         Assertions.assertEquals("Marcos Ribeiro", acao.getAlvo());
+        Assertions.assertEquals(List.of("Marcos Ribeiro"), acao.getPessoas());
         Assertions.assertEquals("Joana Melo", acao.getUsuario().getNome());
         Assertions.assertEquals("Assumiu a portaria no lugar de", acao.getDescricao());
         Assertions.assertNotNull(buscar(turnoRepository, turno -> turno.getPorteiro().getNome().equals("Marcos Ribeiro")).getFim());
@@ -64,6 +67,20 @@ class TurnoServiceTest extends AbstractTest {
         Assertions.assertEquals(0, acaoRepository.count());
         Assertions.assertEquals(1, turnoRepository.count());
         Assertions.assertEquals("Marcos Ribeiro", quemEstaNaPortaria());
+    }
+
+    @Test
+    void buscarAtualTest() {
+        Assertions.assertEquals("Marcos Ribeiro", turnoService.buscarAtual().orElseThrow().porteiro());
+    }
+
+    @Test
+    void liberarTest() {
+        turnoService.liberar(pessoa("Joana Melo"));
+        Assertions.assertEquals("Marcos Ribeiro", quemEstaNaPortaria());
+
+        turnoService.liberar(pessoa("Marcos Ribeiro"));
+        Assertions.assertTrue(turnoService.buscarAtual().isEmpty());
     }
 
     private Usuario pessoa(String nome) {

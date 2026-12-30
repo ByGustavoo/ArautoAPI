@@ -16,4 +16,9 @@ class CondominioRepositoryTest extends AbstractTest {
     void travarTest() {
         Assertions.assertDoesNotThrow(() -> condominioRepository.travar());
     }
+
+    @Test
+    void findFirstByTest() {
+        Assertions.assertDoesNotThrow(() -> condominioRepository.findFirstBy());
+    }
 }

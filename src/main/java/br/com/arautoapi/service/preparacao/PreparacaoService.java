@@ -10,14 +10,13 @@ import br.com.arautoapi.model.entity.condominio.Condominio;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import br.com.arautoapi.repository.condominio.CondominioRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
+import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.Normalizer;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -73,17 +72,10 @@ public class PreparacaoService {
     }
 
     private void validarRepetidos(List<String> nomes) {
-        if (nomes.stream().map(this::normalizar).distinct().count() < nomes.size()) {
+        if (nomes.stream().map(TextoUtil::normalizar).distinct().count() < nomes.size()) {
             log.error("Preparação com nome repetido!");
             throw new NomeRepetidoException("Este nome já foi colocado!");
         }
-    }
-
-    private String normalizar(String nome) {
-        return Normalizer.normalize(nome, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT)
-                .trim();
     }
 
     private List<Usuario> salvarUsuarios(List<String> nomes, PerfilUsuario perfil) {
@@ -96,7 +88,7 @@ public class PreparacaoService {
         usuario.setNome(nome);
         usuario.setAtivo(true);
         usuario.setPerfil(perfil);
-        usuario.setCargo(perfil == PerfilUsuario.SINDICO ? "Síndico" : "Porteiro");
+        usuario.setCargo(perfil.cargo());
 
         return usuario;
     }

@@ -20,6 +20,21 @@ class UsuarioRepositoryTest extends AbstractTest {
     }
 
     @Test
+    void travarTest() {
+        Assertions.assertDoesNotThrow(() -> usuarioRepository.travar());
+    }
+
+    @Test
+    void findAllComNomesAnterioresByTest() {
+        Assertions.assertDoesNotThrow(() -> usuarioRepository.findAllComNomesAnterioresBy());
+    }
+
+    @Test
+    void findAllByOrderByAtivoDescPerfilDescOrdemTest() {
+        Assertions.assertDoesNotThrow(() -> usuarioRepository.findAllByOrderByAtivoDescPerfilDescOrdem());
+    }
+
+    @Test
     void findByIdAndAtivoTrueTest() {
         Assertions.assertDoesNotThrow(() -> usuarioRepository.findByIdAndAtivoTrue(UUID.randomUUID()));
     }

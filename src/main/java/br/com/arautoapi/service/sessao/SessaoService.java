@@ -46,6 +46,7 @@ public class SessaoService {
 
     @Transactional
     public SessaoAbertaDTO salvar(SessaoRequest sessaoRequest) {
+        usuarioRepository.travar();
         var usuario = buscarQuemPodeEntrar(sessaoRequest.idUsuario());
         turnoService.assumir(usuario);
 

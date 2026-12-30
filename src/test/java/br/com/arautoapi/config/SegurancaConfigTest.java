@@ -1,5 +1,6 @@
 package br.com.arautoapi.config;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
@@ -44,7 +45,7 @@ class SegurancaConfigTest extends AbstractControllerTest {
         var sessao = entrarComo("Helena Prado");
 
         for (var rota : SO_DO_SINDICO) {
-            mockMvc.perform(get(rota).cookie(sessao)).andExpect(status().isNotFound());
+            mockMvc.perform(get(rota).cookie(sessao)).andExpect(resultado -> Assertions.assertNotEquals(403, resultado.getResponse().getStatus()));
         }
     }
 

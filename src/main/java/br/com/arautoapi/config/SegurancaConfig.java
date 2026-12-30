@@ -42,6 +42,7 @@ public class SegurancaConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/v1/sessao").permitAll()
                 .requestMatchers(HttpMethod.POST, "/v1/preparacao").permitAll()
+                .requestMatchers(HttpMethod.GET, "/v1/condominio").permitAll()
                 .requestMatchers(HttpMethod.GET, "/v1/sessao/usuarios").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/v1/acoes/**", "/v1/usuarios/**", "/v1/dashboard/**", "/v1/relatorios/**").hasRole("SINDICO")

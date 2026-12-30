@@ -3,6 +3,7 @@ package br.com.arautoapi.service.sessao;
 import br.com.arautoapi.config.AbstractTest;
 import br.com.arautoapi.exceptions.UsuarioSemAcessoException;
 import br.com.arautoapi.model.dto.sessao.SessaoRequest;
+import br.com.arautoapi.model.entity.autoria.Autoria;
 import br.com.arautoapi.model.entity.sessao.Sessao;
 import br.com.arautoapi.repository.sessao.SessaoRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
@@ -86,7 +87,10 @@ class SessaoServiceTest extends AbstractTest {
 
     @Test
     void buscarUsuarioDesativadoTest() {
-        var token = abrir("Marcos Ribeiro", sessao -> sessao.getUsuario().setAtivo(false));
+        var token = abrir("Marcos Ribeiro", sessao -> {
+            sessao.getUsuario().setAtivo(false);
+            sessao.getUsuario().setDesativacao(new Autoria(null, OffsetDateTime.now()));
+        });
 
         Assertions.assertTrue(sessaoService.buscar(token, true).isEmpty());
     }

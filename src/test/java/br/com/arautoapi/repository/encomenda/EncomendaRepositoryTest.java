@@ -7,6 +7,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
 @SpringBootTest
 class EncomendaRepositoryTest extends AbstractTest {
 
@@ -45,5 +48,15 @@ class EncomendaRepositoryTest extends AbstractTest {
     @Test
     void findByRetiradaEmIsNullOrderByDataCriacaoTest() {
         Assertions.assertDoesNotThrow(() -> encomendaRepository.findByRetiradaEmIsNullOrderByDataCriacao());
+    }
+
+    @Test
+    void buscarTravandoTest() {
+        Assertions.assertDoesNotThrow(() -> encomendaRepository.buscarTravando(UUID.randomUUID()));
+    }
+
+    @Test
+    void findByRetiradaEmGreaterThanEqualOrderByRetiradaEmDescTest() {
+        Assertions.assertDoesNotThrow(() -> encomendaRepository.findByRetiradaEmGreaterThanEqualOrderByRetiradaEmDesc(OffsetDateTime.now().minusDays(29)));
     }
 }

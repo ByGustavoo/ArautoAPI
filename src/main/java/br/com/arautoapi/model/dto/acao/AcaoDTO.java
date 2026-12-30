@@ -3,6 +3,7 @@ package br.com.arautoapi.model.dto.acao;
 import br.com.arautoapi.enums.TipoAcao;
 import br.com.arautoapi.model.entity.autorizacao.Autorizacao;
 import br.com.arautoapi.model.entity.bloqueio.Bloqueio;
+import br.com.arautoapi.model.entity.encomenda.Encomenda;
 import br.com.arautoapi.model.entity.entrada.Entrada;
 import br.com.arautoapi.model.entity.unidade.EnderecoUnidade;
 
@@ -58,6 +59,26 @@ public record AcaoDTO(
                 entrada.getUnidade() == null ? null : entrada.getUnidade().getEndereco(),
                 List.of(entrada.getNome()),
                 listarPreenchido(entrada.getPlaca()));
+    }
+
+    public static AcaoDTO sobreChegada(String descricao, Encomenda encomenda) {
+        return new AcaoDTO(
+                TipoAcao.ENCOMENDA,
+                descricao,
+                encomenda.getDestinatario(),
+                encomenda.getUnidade().getEndereco(),
+                List.of(encomenda.getDestinatario()),
+                List.of());
+    }
+
+    public static AcaoDTO sobreRetirada(String descricao, Encomenda encomenda) {
+        return new AcaoDTO(
+                TipoAcao.ENCOMENDA,
+                descricao,
+                encomenda.getRetiradaPor(),
+                encomenda.getUnidade().getEndereco(),
+                List.of(encomenda.getRetiradaPor(), encomenda.getDestinatario()),
+                List.of());
     }
 
     public static AcaoDTO sobreBloqueio(String verbo, Bloqueio bloqueio) {

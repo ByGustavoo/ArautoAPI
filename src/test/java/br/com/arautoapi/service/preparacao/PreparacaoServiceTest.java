@@ -7,9 +7,9 @@ import br.com.arautoapi.exceptions.PreparacaoIncompletaException;
 import br.com.arautoapi.exceptions.SistemaJaPreparadoException;
 import br.com.arautoapi.model.dto.preparacao.PreparacaoRequest;
 import br.com.arautoapi.repository.condominio.CondominioRepository;
-import br.com.arautoapi.repository.sessao.SessaoRepository;
 import br.com.arautoapi.repository.turno.TurnoRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +24,7 @@ class PreparacaoServiceTest extends AbstractTest {
     private TurnoRepository turnoRepository;
 
     @Autowired
-    private SessaoRepository sessaoRepository;
+    private EntityManager entityManager;
 
     @Autowired
     private PreparacaoService preparacaoService;
@@ -81,10 +81,6 @@ class PreparacaoServiceTest extends AbstractTest {
     }
 
     private void esvaziar() {
-        turnoRepository.deleteAll();
-        sessaoRepository.deleteAll();
-        condominioRepository.deleteAll();
-        usuarioRepository.deleteAll();
-        usuarioRepository.flush();
+        entityManager.createNativeQuery("TRUNCATE arauto.usuarios CASCADE").executeUpdate();
     }
 }

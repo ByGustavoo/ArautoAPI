@@ -46,7 +46,7 @@
 |---|---|---|
 | 1 | Projeto, banco, primeira vez, entrar sem senha, sair e permissões | Construída |
 | 2 | Usuários do sistema e dados do condomínio | Construída |
-| 3 | Unidades, moradores e veículos | A fazer |
+| 3 | Unidades, moradores e veículos | Construída |
 | 4 | Autorizações e bloqueios | A fazer |
 | 5 | Portaria, Consulta, Registrar entrada e Entradas | A fazer |
 | 6 | Encomendas | A fazer |
@@ -139,6 +139,17 @@ produção começa vazio, e essa pasta fica fora do jar.
 | `PUT /v1/usuarios/{id}` | Edita um usuário |
 | `POST /v1/usuarios/{id}/desativacao` | Desativa um usuário |
 | `DELETE /v1/usuarios/{id}/desativacao` | Reativa um usuário |
+| `GET /v1/unidades` | Lista as unidades, com moradores, veículos e vagas |
+| `GET /v1/unidades/{chave}` | Busca a página de uma unidade, como `b-304` ou `casa-08` |
+| `POST /v1/unidades` | Cadastra uma unidade |
+| `PUT /v1/unidades/{chave}` | Edita o ramal e as vagas |
+| `DELETE /v1/unidades/{chave}` | Exclui uma unidade sem histórico |
+| `POST /v1/unidades/{chave}/moradores` | Adiciona um morador |
+| `PUT /v1/unidades/{chave}/moradores/{id}` | Edita um morador |
+| `DELETE /v1/unidades/{chave}/moradores/{id}` | Remove um morador |
+| `POST /v1/unidades/{chave}/veiculos` | Adiciona um veículo |
+| `PUT /v1/unidades/{chave}/veiculos/{id}` | Edita um veículo |
+| `DELETE /v1/unidades/{chave}/veiculos/{id}` | Remove um veículo |
 
 Toda chamada que grava leva no cabeçalho `X-XSRF-TOKEN` o valor do cookie `XSRF-TOKEN`, criado na
 primeira resposta da API.

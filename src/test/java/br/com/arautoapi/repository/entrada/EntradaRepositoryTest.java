@@ -1,0 +1,32 @@
+package br.com.arautoapi.repository.entrada;
+
+import br.com.arautoapi.config.AbstractTest;
+import br.com.arautoapi.repository.unidade.UnidadeRepository;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class EntradaRepositoryTest extends AbstractTest {
+
+    @Autowired
+    private UnidadeRepository unidadeRepository;
+
+    @Autowired
+    private EntradaRepository entradaRepository;
+
+    @Test
+    void existsByUnidadeTest() {
+        var unidade = unidadeRepository.findByChave("b-304").orElseThrow();
+
+        Assertions.assertDoesNotThrow(() -> entradaRepository.existsByUnidade(unidade));
+    }
+
+    @Test
+    void findByUnidadeOrderByDataCriacaoDescTest() {
+        var unidade = unidadeRepository.findByChave("b-304").orElseThrow();
+
+        Assertions.assertDoesNotThrow(() -> entradaRepository.findByUnidadeOrderByDataCriacaoDesc(unidade));
+    }
+}

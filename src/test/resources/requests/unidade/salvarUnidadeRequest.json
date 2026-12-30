@@ -1,0 +1,15 @@
+{
+  "unidade": {
+    "bloco": "D",
+    "apartamento": "305"
+  },
+  "ramal": "5305",
+  "vagas": [
+    "14",
+    "15"
+  ],
+  "titular": {
+    "nome": "Paulo Nunes",
+    "telefone": null
+  }
+}

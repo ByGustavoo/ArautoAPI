@@ -8,7 +8,8 @@ pelo usuário antes da próxima; o README mostra em qual está.
 
 ## Tipo
 
-Backend / API. Repositório `ByGustavoo/ArautoAPI`, com commits numerados `VST-<n>`.
+Backend / API. Repositório `ByGustavoo/ArautoAPI`, com commits numerados `ART-<n>` a
+partir do `ART-5`; antes a sigla era `VST`. O título do PR é só o código.
 
 ## Stack
 
@@ -52,6 +53,14 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
 - **Data e hora saem no horário do condomínio e sem segundos**, por `DataUtil.noHorarioDoCondominio` e `JsonConfig`.
   O front lê o texto pela posição; com fuso ou `Z`, a tela mostraria a hora errada.
 - **"Quem e quando" é um `Autoria`** na entidade e um `AutoriaResponse` na saída.
+- **`nome_busca` e `placa_busca` são calculadas pelo PostgreSQL** (`arauto.normalizar_nome` e `normalizar_placa`): sem
+  acento, maiúscula, hífen nem espaço nas pontas. A API só lê. `TextoUtil` faz a mesma conta no Java: mudou uma, muda
+  a outra.
+- **Só um construtor público nas classes `@Embeddable`** (`Autoria`, `EnderecoUnidade`, `Validade`). Com o vazio também
+  público, o MapStruct usa o vazio e grava tudo nulo, sem avisar.
+- **`EnderecoUnidadeResponse` e `ValidadeResponse` não mandam campo nulo.** O front descobre se é casa pela existência
+  do campo. Em todos os outros, campo sem valor vai como `null`.
+- **Toda mudança em unidade, morador ou veículo começa por `UnidadeService.travarParaMudar`.**
 - **Só a rede da portaria abre o sistema.** `RedeFilter` compara o endereço da conexão com `REDE_PERMITIDA`
   (padrão: só o próprio computador) e ignora `X-Forwarded-For`, que qualquer um escreve. Com um servidor na
   frente da API, todas as chamadas chegam com o endereço dele: nesse caso, a regra vale também nele.

@@ -4,7 +4,7 @@ import br.com.arautoapi.exceptions.CredenciaisInvalidasException;
 import br.com.arautoapi.exceptions.MuitasTentativasException;
 import br.com.arautoapi.exceptions.SenhaJaTrocadaException;
 import br.com.arautoapi.exceptions.SenhaRepetidaException;
-import br.com.arautoapi.exceptions.dto.ErrorResponseDTO;
+import br.com.arautoapi.exceptions.dto.ErrorResponse;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -42,7 +42,7 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     @Override
     public void commence(HttpServletRequest pHttpServletRequest, HttpServletResponse pHttpServletResponse, AuthenticationException ex) throws IOException {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 "Sessão não Encontrada!",
                 pHttpServletRequest.getRequestURI(),
@@ -57,7 +57,7 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
 
         log.warn("Acesso negado em {}", pHttpServletRequest.getRequestURI());
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.FORBIDDEN.value(),
                 "Acesso Negado!",
                 pHttpServletRequest.getRequestURI(),
@@ -68,9 +68,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Parâmetros Inválidos!",
                 pHttpServletRequest.getRequestURI(),
@@ -81,9 +81,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponseDTO> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Requisição Inválida!",
                 pHttpServletRequest.getRequestURI(),
@@ -94,9 +94,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<ErrorResponseDTO> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Parâmetros Inválidos!",
                 pHttpServletRequest.getRequestURI(),
@@ -107,11 +107,11 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponseDTO> handleIllegalArgumentException(IllegalArgumentException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex, HttpServletRequest pHttpServletRequest) {
 
         log.warn("Argumento inválido em {}", pHttpServletRequest.getRequestURI(), ex);
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.BAD_REQUEST.value(),
                 "Requisição Inválida!",
                 pHttpServletRequest.getRequestURI(),
@@ -122,9 +122,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(CredenciaisInvalidasException.class)
-    public ResponseEntity<ErrorResponseDTO> handleCredenciaisInvalidasException(CredenciaisInvalidasException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleCredenciaisInvalidasException(CredenciaisInvalidasException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 "Credenciais Inválidas!",
                 pHttpServletRequest.getRequestURI(),
@@ -135,9 +135,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleEntityNotFoundException(EntityNotFoundException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleEntityNotFoundException(EntityNotFoundException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.NOT_FOUND.value(),
                 "Registro não encontrado!",
                 pHttpServletRequest.getRequestURI(),
@@ -148,9 +148,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponseDTO> handleNoResourceFoundException(NoResourceFoundException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleNoResourceFoundException(NoResourceFoundException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.NOT_FOUND.value(),
                 "Recurso não encontrado!",
                 pHttpServletRequest.getRequestURI(),
@@ -161,9 +161,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<ErrorResponseDTO> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.METHOD_NOT_ALLOWED.value(),
                 "Método não permitido!",
                 pHttpServletRequest.getRequestURI(),
@@ -174,9 +174,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(SenhaJaTrocadaException.class)
-    public ResponseEntity<ErrorResponseDTO> handleSenhaJaTrocadaException(SenhaJaTrocadaException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleSenhaJaTrocadaException(SenhaJaTrocadaException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 "Senha já Trocada!",
                 pHttpServletRequest.getRequestURI(),
@@ -187,11 +187,11 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ErrorResponseDTO> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest pHttpServletRequest) {
 
         log.warn("Conflito de integridade em {}", pHttpServletRequest.getRequestURI(), ex);
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 "Conflito de Dados!",
                 pHttpServletRequest.getRequestURI(),
@@ -202,9 +202,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public ResponseEntity<ErrorResponseDTO> handleHttpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleHttpMediaTypeNotSupportedException(HttpMediaTypeNotSupportedException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(),
                 "Formato não Suportado!",
                 pHttpServletRequest.getRequestURI(),
@@ -215,9 +215,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(SenhaRepetidaException.class)
-    public ResponseEntity<ErrorResponseDTO> handleSenhaRepetidaException(SenhaRepetidaException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleSenhaRepetidaException(SenhaRepetidaException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.UNPROCESSABLE_CONTENT.value(),
                 "Senha Repetida!",
                 pHttpServletRequest.getRequestURI(),
@@ -228,9 +228,9 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(MuitasTentativasException.class)
-    public ResponseEntity<ErrorResponseDTO> handleMuitasTentativasException(MuitasTentativasException ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleMuitasTentativasException(MuitasTentativasException ex, HttpServletRequest pHttpServletRequest) {
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.TOO_MANY_REQUESTS.value(),
                 "Muitas Tentativas!",
                 pHttpServletRequest.getRequestURI(),
@@ -243,11 +243,11 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponseDTO> handleInternalServerErrorException(Exception ex, HttpServletRequest pHttpServletRequest) {
+    public ResponseEntity<ErrorResponse> handleInternalServerErrorException(Exception ex, HttpServletRequest pHttpServletRequest) {
 
         log.error("Erro inesperado em {}", pHttpServletRequest.getRequestURI(), ex);
 
-        var response = new ErrorResponseDTO(
+        var response = new ErrorResponse(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "Erro Interno no Servidor!",
                 pHttpServletRequest.getRequestURI(),
@@ -257,7 +257,7 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 
-    private void escrever(ErrorResponseDTO response, HttpServletResponse pHttpServletResponse) throws IOException {
+    private void escrever(ErrorResponse response, HttpServletResponse pHttpServletResponse) throws IOException {
         pHttpServletResponse.setStatus(response.status());
         pHttpServletResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
         pHttpServletResponse.setCharacterEncoding(StandardCharsets.UTF_8.name());

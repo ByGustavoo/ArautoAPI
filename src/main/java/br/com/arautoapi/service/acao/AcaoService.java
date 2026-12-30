@@ -1,6 +1,6 @@
 package br.com.arautoapi.service.acao;
 
-import br.com.arautoapi.enums.TipoAcao;
+import br.com.arautoapi.model.dto.acao.AcaoDTO;
 import br.com.arautoapi.model.entity.acao.Acao;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import br.com.arautoapi.repository.acao.AcaoRepository;
@@ -15,13 +15,13 @@ public class AcaoService {
     private final AcaoRepository acaoRepository;
 
     @Transactional
-    public void salvar(TipoAcao tipo, String descricao, String alvo, Usuario usuario) {
+    public void salvar(AcaoDTO acaoDTO, Usuario usuario) {
         var acao = new Acao();
 
-        acao.setTipo(tipo);
-        acao.setAlvo(alvo);
         acao.setUsuario(usuario);
-        acao.setDescricao(descricao);
+        acao.setTipo(acaoDTO.tipo());
+        acao.setAlvo(acaoDTO.alvo());
+        acao.setDescricao(acaoDTO.descricao());
 
         acaoRepository.save(acao);
     }

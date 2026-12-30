@@ -1,8 +1,9 @@
 package br.com.arautoapi.service.sessao;
 
 import br.com.arautoapi.enums.PerfilUsuario;
-import br.com.arautoapi.model.dto.sessao.SessaoAberta;
-import br.com.arautoapi.model.dto.usuario.UsuarioResponseDTO;
+import br.com.arautoapi.model.dto.sessao.ExpiracaoSessaoDTO;
+import br.com.arautoapi.model.dto.sessao.SessaoAbertaDTO;
+import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
 import br.com.arautoapi.model.entity.sessao.Sessao;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import br.com.arautoapi.model.mapper.usuario.UsuarioMapper;
@@ -37,7 +38,7 @@ public class SessaoService {
     private final SessaoRepository sessaoRepository;
 
     @Transactional
-    public SessaoAberta salvar(Usuario usuario) {
+    public SessaoAbertaDTO salvar(Usuario usuario) {
         var token = sortearToken();
         var agora = OffsetDateTime.now();
         var sessao = new Sessao();
@@ -51,11 +52,11 @@ public class SessaoService {
         sessaoRepository.save(sessao);
         log.info("Sessão aberta! - Usuário: {}", usuario.getUsuario());
 
-        return new SessaoAberta(token, usuarioMapper.toDTO(usuario));
+        return new SessaoAbertaDTO(token, usuarioMapper.toDTO(usuario));
     }
 
     @Transactional
-    public Optional<UsuarioResponseDTO> buscar(String token, boolean contaComoUso) {
+    public Optional<UsuarioDTO> buscar(String token, boolean contaComoUso) {
         var sessao = sessaoRepository.findByToken(resumir(token)).filter(this::vale);
 
         if (contaComoUso) {
@@ -74,7 +75,12 @@ public class SessaoService {
     @Scheduled(fixedRate = 1, timeUnit = TimeUnit.HOURS)
     public void deletarExpiradas() {
         var agora = OffsetDateTime.now();
-        sessaoRepository.deletarExpiradas(PerfilUsuario.PORTEIRO, agora.minus(DURACAO_DO_PORTEIRO), agora.minus(ESPERA_DO_SINDICO));
+        var expiracaoSessaoDTO = new ExpiracaoSessaoDTO(
+                PerfilUsuario.PORTEIRO,
+                agora.minus(DURACAO_DO_PORTEIRO),
+                agora.minus(ESPERA_DO_SINDICO));
+
+        sessaoRepository.deletarExpiradas(expiracaoSessaoDTO);
     }
 
     private boolean vale(Sessao sessao) {

@@ -2,6 +2,7 @@ package br.com.arautoapi.repository.sessao;
 
 import br.com.arautoapi.config.AbstractTest;
 import br.com.arautoapi.enums.PerfilUsuario;
+import br.com.arautoapi.model.dto.sessao.ExpiracaoSessaoDTO;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,6 +34,11 @@ class SessaoRepositoryTest extends AbstractTest {
 
     @Test
     void deletarExpiradasTest() {
-        Assertions.assertDoesNotThrow(() -> sessaoRepository.deletarExpiradas(PerfilUsuario.PORTEIRO, OffsetDateTime.now().minusHours(12), OffsetDateTime.now().minusMinutes(30)));
+        var expiracaoSessaoDTO = new ExpiracaoSessaoDTO(
+                PerfilUsuario.PORTEIRO,
+                OffsetDateTime.now().minusHours(12),
+                OffsetDateTime.now().minusMinutes(30));
+
+        Assertions.assertDoesNotThrow(() -> sessaoRepository.deletarExpiradas(expiracaoSessaoDTO));
     }
 }

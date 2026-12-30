@@ -1,11 +1,13 @@
 package br.com.arautoapi.controller.sessao;
 
 import br.com.arautoapi.config.SessaoFilter;
-import br.com.arautoapi.model.dto.sessao.LoginRequestDTO;
-import br.com.arautoapi.model.dto.sessao.LoginResponseDTO;
-import br.com.arautoapi.model.dto.sessao.NovaSenhaRequestDTO;
-import br.com.arautoapi.model.dto.sessao.SessaoAberta;
-import br.com.arautoapi.model.dto.usuario.UsuarioResponseDTO;
+import br.com.arautoapi.model.dto.sessao.LoginRequest;
+import br.com.arautoapi.model.dto.sessao.LoginResponse;
+import br.com.arautoapi.model.dto.sessao.NovaSenhaRequest;
+import br.com.arautoapi.model.dto.sessao.SessaoAbertaDTO;
+import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
+import br.com.arautoapi.model.dto.usuario.UsuarioResponse;
+import br.com.arautoapi.model.mapper.usuario.UsuarioMapper;
 import br.com.arautoapi.service.sessao.LoginService;
 import br.com.arautoapi.service.sessao.SessaoService;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +26,7 @@ public class SessaoController implements SessaoDocs {
 
     private final LoginService loginService;
     private final SessaoService sessaoService;
+    private final UsuarioMapper usuarioMapper;
 
     @Value("${arautoapi.sessao.cookie-seguro}")
     private boolean cookieSeguro;
@@ -32,18 +35,18 @@ public class SessaoController implements SessaoDocs {
     private String caminhoDaAplicacao;
 
     @Override
-    public ResponseEntity<UsuarioResponseDTO> buscarSessao(UsuarioResponseDTO usuario) {
-        return usuario == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(usuario);
+    public ResponseEntity<UsuarioResponse> buscarSessao(UsuarioDTO usuarioDTO) {
+        return usuarioDTO == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(usuarioMapper.toResponse(usuarioDTO));
     }
 
     @Override
-    public ResponseEntity<LoginResponseDTO> salvarSessao(LoginRequestDTO loginRequestDTO) {
-        return responderLogin(loginService.entrar(loginRequestDTO));
+    public ResponseEntity<LoginResponse> salvarSessao(LoginRequest loginRequest) {
+        return responderLogin(loginService.entrar(loginRequest));
     }
 
     @Override
-    public ResponseEntity<LoginResponseDTO> salvarSenha(NovaSenhaRequestDTO novaSenhaRequestDTO) {
-        return responderLogin(loginService.trocarSenhaProvisoria(novaSenhaRequestDTO));
+    public ResponseEntity<LoginResponse> salvarSenha(NovaSenhaRequest novaSenhaRequest) {
+        return responderLogin(loginService.trocarSenhaProvisoria(novaSenhaRequest));
     }
 
     @Override
@@ -55,14 +58,14 @@ public class SessaoController implements SessaoDocs {
                 .build();
     }
 
-    private ResponseEntity<LoginResponseDTO> responderLogin(SessaoAberta sessao) {
+    private ResponseEntity<LoginResponse> responderLogin(SessaoAbertaDTO sessao) {
         var resposta = ResponseEntity.status(HttpStatus.CREATED);
 
         if (sessao.token() != null) {
             resposta.header(HttpHeaders.SET_COOKIE, montarCookie(sessao.token()).build().toString());
         }
 
-        return resposta.body(new LoginResponseDTO(sessao.usuario(), sessao.token() == null));
+        return resposta.body(new LoginResponse(usuarioMapper.toResponse(sessao.usuario()), sessao.token() == null));
     }
 
     private ResponseCookie.ResponseCookieBuilder montarCookie(String valor) {

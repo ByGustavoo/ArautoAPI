@@ -7,7 +7,7 @@ import java.net.URI;
 import java.time.LocalDateTime;
 
 @Schema(description = "Estrutura genérica para respostas de erro da API")
-public record ErrorResponseDTO(
+public record ErrorResponse(
 
         @Schema(description = "Código HTTP")
         int status,
@@ -30,7 +30,7 @@ public record ErrorResponseDTO(
 
 ) {
 
-    public ErrorResponseDTO(int pStatus, String pTitle, String pInstance, String pType, String pDetail) {
+    public ErrorResponse(int pStatus, String pTitle, String pInstance, String pType, String pDetail) {
         this(pStatus, pTitle, pInstance, URI.create(pType), pDetail, LocalDateTime.now());
     }
 }

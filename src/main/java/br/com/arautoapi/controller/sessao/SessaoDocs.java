@@ -1,11 +1,12 @@
 package br.com.arautoapi.controller.sessao;
 
 import br.com.arautoapi.config.SessaoFilter;
-import br.com.arautoapi.exceptions.dto.ErrorResponseDTO;
-import br.com.arautoapi.model.dto.sessao.LoginRequestDTO;
-import br.com.arautoapi.model.dto.sessao.LoginResponseDTO;
-import br.com.arautoapi.model.dto.sessao.NovaSenhaRequestDTO;
-import br.com.arautoapi.model.dto.usuario.UsuarioResponseDTO;
+import br.com.arautoapi.exceptions.dto.ErrorResponse;
+import br.com.arautoapi.model.dto.sessao.LoginRequest;
+import br.com.arautoapi.model.dto.sessao.LoginResponse;
+import br.com.arautoapi.model.dto.sessao.NovaSenhaRequest;
+import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
+import br.com.arautoapi.model.dto.usuario.UsuarioResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -44,11 +45,11 @@ public interface SessaoDocs {
             @ApiResponse(
                     responseCode = "500",
                     description = "Erro interno do servidor!",
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    ResponseEntity<UsuarioResponseDTO> buscarSessao(
+    ResponseEntity<UsuarioResponse> buscarSessao(
             @Parameter(hidden = true)
-            @AuthenticationPrincipal UsuarioResponseDTO usuario);
+            @AuthenticationPrincipal UsuarioDTO usuarioDTO);
 
     @PostMapping
     @Operation(
@@ -65,18 +66,18 @@ public interface SessaoDocs {
             @ApiResponse(
                     responseCode = "401",
                     description = "Usuário ou senha incorretos!",
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "429",
                     description = "Muitas tentativas seguidas!",
                     headers = @Header(name = "Retry-After", description = "Segundos até poder tentar de novo"),
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "500",
                     description = "Erro interno do servidor!",
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    ResponseEntity<LoginResponseDTO> salvarSessao(@RequestBody LoginRequestDTO loginRequestDTO);
+    ResponseEntity<LoginResponse> salvarSessao(@RequestBody LoginRequest loginRequest);
 
     @PostMapping("/senha")
     @Operation(
@@ -89,26 +90,26 @@ public interface SessaoDocs {
             @ApiResponse(
                     responseCode = "401",
                     description = "Usuário ou senha incorretos!",
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "409",
                     description = "A senha provisória já foi trocada!",
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "422",
                     description = "A nova senha é igual à provisória!",
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "429",
                     description = "Muitas tentativas seguidas!",
                     headers = @Header(name = "Retry-After", description = "Segundos até poder tentar de novo"),
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class))),
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(
                     responseCode = "500",
                     description = "Erro interno do servidor!",
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    ResponseEntity<LoginResponseDTO> salvarSenha(@RequestBody NovaSenhaRequestDTO novaSenhaRequestDTO);
+    ResponseEntity<LoginResponse> salvarSenha(@RequestBody NovaSenhaRequest novaSenhaRequest);
 
     @DeleteMapping
     @Operation(
@@ -121,7 +122,7 @@ public interface SessaoDocs {
             @ApiResponse(
                     responseCode = "500",
                     description = "Erro interno do servidor!",
-                    content = @Content(schema = @Schema(implementation = ErrorResponseDTO.class)))
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     ResponseEntity<Void> deletarSessao(
             @Parameter(hidden = true)

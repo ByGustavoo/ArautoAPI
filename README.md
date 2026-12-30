@@ -52,7 +52,7 @@
 | 6 | Encomendas | Construída |
 | 7 | Passagem de turno | Construída |
 | 8 | Registro de ações, Dashboard e Relatórios | Construída |
-| 9 | Revisão geral com dois perfis ao mesmo tempo | A fazer |
+| 9 | Revisão geral com dois perfis ao mesmo tempo | Construída |
 
 <br>
 

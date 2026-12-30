@@ -17,6 +17,7 @@ import br.com.arautoapi.service.unidade.UnidadeService;
 import br.com.arautoapi.util.DataUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -34,7 +35,7 @@ public class RelatorioService {
     private final EntradaRepository entradaRepository;
     private final EncomendaRepository encomendaRepository;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public RelatorioResponse buscar(PeriodoDTO periodo) {
         var inicio = DataUtil.inicioDoDia(periodo.inicio());
         var fim = DataUtil.inicioDoDia(periodo.fim().plusDays(1));

@@ -14,6 +14,7 @@ import br.com.arautoapi.service.pessoa.PessoaService;
 import br.com.arautoapi.service.unidade.UnidadeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Collator;
@@ -38,7 +39,7 @@ public class ConsultaService {
     private final ContextoConsultaService contextoConsultaService;
     private final PessoaConsultadaService pessoaConsultadaService;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ConsultaResponse consultar(String busca) {
         var unidades = unidadeService.detalharTodas();
         var candidatos = listarCandidatos(busca, unidades);
@@ -56,7 +57,7 @@ public class ConsultaService {
                 Stream.concat(descrever(exatas, contexto), descrever(parecidas, contexto)).toList());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Optional<PessoaConsultadaResponse> buscarPessoa(String nome) {
         return pessoaService.buscarVisitante(nome)
                 .map(visitante -> pessoaConsultadaService.descrever(
@@ -64,7 +65,7 @@ public class ConsultaService {
                         contextoConsultaService.montar(List.of(visitante), unidadeService.detalharTodas().values())));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Optional<PessoaConsultadaResponse> buscarPessoaAutorizada(UUID idAutorizacao) {
         return autorizacaoService.listar()
                 .stream()

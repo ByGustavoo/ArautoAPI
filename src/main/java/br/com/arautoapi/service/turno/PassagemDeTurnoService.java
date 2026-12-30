@@ -18,6 +18,7 @@ import br.com.arautoapi.service.usuario.UsuarioService;
 import br.com.arautoapi.util.DataUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
@@ -36,7 +37,7 @@ public class PassagemDeTurnoService {
     private final AutorizacaoService autorizacaoService;
     private final EncomendaRepository encomendaRepository;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PassagemDeTurnoResponse buscar(UsuarioDTO usuarioLogado) {
         var pendentes = encomendaService.listarPendentes();
 

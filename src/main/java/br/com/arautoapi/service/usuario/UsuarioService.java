@@ -22,6 +22,7 @@ import br.com.arautoapi.service.turno.TurnoService;
 import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
@@ -47,7 +48,7 @@ public class UsuarioService {
                 .toList();
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public UsuariosDoSistemaResponse listar() {
         var usuarios = usuarioRepository.findAllByOrderByAtivoDescPerfilDescOrdem()
                 .stream()

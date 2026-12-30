@@ -12,6 +12,7 @@ import br.com.arautoapi.service.relatorio.RelatorioService;
 import br.com.arautoapi.util.DataUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
@@ -27,7 +28,7 @@ public class DashboardService {
     private final RelatorioService relatorioService;
     private final EntradaRepository entradaRepository;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public DashboardResponse buscar(PeriodoDTO periodo) {
         var relatorio = relatorioService.buscar(periodo);
         var negadas = listar(periodo, SituacaoDaEntrada.NEGADA);

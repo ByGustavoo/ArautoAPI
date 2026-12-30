@@ -5,6 +5,7 @@ import br.com.arautoapi.service.encomenda.EncomendaService;
 import br.com.arautoapi.service.entrada.EntradaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -16,7 +17,7 @@ public class PaginaUnidadeService {
     private final EncomendaService encomendaService;
     private final VinculoUnidadeService vinculoUnidadeService;
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PaginaDaUnidadeResponse buscar(String chave) {
         var unidade = unidadeService.buscar(chave);
 

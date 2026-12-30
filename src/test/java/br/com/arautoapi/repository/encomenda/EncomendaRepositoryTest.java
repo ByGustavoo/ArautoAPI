@@ -59,4 +59,14 @@ class EncomendaRepositoryTest extends AbstractTest {
     void findByRetiradaEmGreaterThanEqualOrderByRetiradaEmDescTest() {
         Assertions.assertDoesNotThrow(() -> encomendaRepository.findByRetiradaEmGreaterThanEqualOrderByRetiradaEmDesc(OffsetDateTime.now().minusDays(29)));
     }
+
+    @Test
+    void countByRetiradaEmGreaterThanEqualTest() {
+        Assertions.assertDoesNotThrow(() -> encomendaRepository.countByRetiradaEmGreaterThanEqual(OffsetDateTime.now().minusDays(1)));
+    }
+
+    @Test
+    void countByDataCriacaoGreaterThanEqualTest() {
+        Assertions.assertDoesNotThrow(() -> encomendaRepository.countByDataCriacaoGreaterThanEqual(OffsetDateTime.now().minusDays(1)));
+    }
 }

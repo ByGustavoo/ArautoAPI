@@ -1,5 +1,6 @@
 package br.com.arautoapi.service.portaria;
 
+import br.com.arautoapi.model.dto.encomenda.EncomendaPendenteResponse;
 import br.com.arautoapi.model.dto.portaria.PainelPortariaResponse;
 import br.com.arautoapi.model.dto.portaria.ResumoPortariaResponse;
 import br.com.arautoapi.model.dto.recado.RecadoResponse;
@@ -46,7 +47,7 @@ public class PortariaService {
 
         return new ResumoPortariaResponse(
                 pendentes.size(),
-                pendentes.stream().filter(encomenda -> encomenda.diasParada() >= 7).toList(),
+                pendentes.stream().filter(EncomendaPendenteResponse::estaParada).toList(),
                 recados.size(),
                 (int) recados.stream().filter(recado -> !recado.lido()).count(),
                 recados.stream().map(RecadoResponse::dataHora).findFirst().orElse(null),

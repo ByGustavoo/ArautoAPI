@@ -1,5 +1,6 @@
 package br.com.arautoapi.repository.entrada;
 
+import br.com.arautoapi.enums.SituacaoDaEntrada;
 import br.com.arautoapi.model.dto.entrada.UltimaEntradaDTO;
 import br.com.arautoapi.model.entity.entrada.Entrada;
 import br.com.arautoapi.model.entity.unidade.Unidade;
@@ -17,6 +18,8 @@ import java.util.UUID;
 public interface EntradaRepository extends JpaRepository<Entrada, UUID> {
 
     boolean existsByUnidade(Unidade unidade);
+
+    int countBySituacaoAndDataCriacaoGreaterThanEqual(SituacaoDaEntrada situacao, OffsetDateTime inicio);
 
     @EntityGraph(attributePaths = {"unidade", "porteiro", "autorizacao", "anulacao.por"})
     List<Entrada> findByUnidadeOrderByDataCriacaoDesc(Unidade unidade);

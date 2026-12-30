@@ -1,7 +1,7 @@
 package br.com.arautoapi.controller.sessao;
 
 import br.com.arautoapi.config.AbstractControllerTest;
-import br.com.arautoapi.config.SessaoFilter;
+import br.com.arautoapi.config.SessaoCookie;
 import br.com.arautoapi.repository.condominio.CondominioRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -82,8 +82,8 @@ class SessaoControllerTest extends AbstractControllerTest {
 
         enviarPost("/v1/sessao", salvarSessaoRequest.formatted(idUsuario))
                 .andExpect(status().isCreated())
-                .andExpect(cookie().httpOnly(SessaoFilter.COOKIE, true))
-                .andExpect(cookie().sameSite(SessaoFilter.COOKIE, "Strict"))
+                .andExpect(cookie().httpOnly(SessaoCookie.NOME, true))
+                .andExpect(cookie().sameSite(SessaoCookie.NOME, "Strict"))
                 .andExpect(jsonPath("$.perfil").value("SINDICO"));
     }
 
@@ -91,7 +91,7 @@ class SessaoControllerTest extends AbstractControllerTest {
     void salvarSessaoSemAcessoTest() throws Exception {
         enviarPost("/v1/sessao", salvarSessaoRequest.formatted(UUID.randomUUID()))
                 .andExpect(status().isConflict())
-                .andExpect(cookie().doesNotExist(SessaoFilter.COOKIE))
+                .andExpect(cookie().doesNotExist(SessaoCookie.NOME))
                 .andExpect(jsonPath("$.detail").value("Esta pessoa não pode mais entrar!"));
     }
 

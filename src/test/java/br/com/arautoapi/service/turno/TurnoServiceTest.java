@@ -1,6 +1,8 @@
 package br.com.arautoapi.service.turno;
 
 import br.com.arautoapi.config.AbstractTest;
+import br.com.arautoapi.exceptions.PermissaoNegadaException;
+import br.com.arautoapi.exceptions.PorteiroInvalidoException;
 import br.com.arautoapi.model.entity.acao.Acao;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import br.com.arautoapi.repository.acao.AcaoRepository;
@@ -13,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
+import java.util.UUID;
 
 @SpringBootTest
 class TurnoServiceTest extends AbstractTest {
@@ -89,5 +92,30 @@ class TurnoServiceTest extends AbstractTest {
 
     private String quemEstaNaPortaria() {
         return turnoRepository.findByFimIsNull().orElseThrow().getPorteiro().getNome();
+    }
+
+    @Test
+    void passarTest() {
+        turnoService.passar(pessoa("Joana Melo").getId(), pessoa("Marcos Ribeiro"));
+
+        var acao = buscar(acaoRepository, Acao.class::isInstance);
+        Assertions.assertEquals("Joana Melo", acao.getAlvo());
+        Assertions.assertEquals("Joana Melo", quemEstaNaPortaria());
+        Assertions.assertEquals("Passou o turno para", acao.getDescricao());
+        Assertions.assertEquals("Marcos Ribeiro", acao.getUsuario().getNome());
+    }
+
+    @Test
+    void passarSemPoderTest() {
+        var joana = pessoa("Joana Melo");
+        var marcos = pessoa("Marcos Ribeiro");
+
+        Assertions.assertThrows(PermissaoNegadaException.class, () -> turnoService.passar(marcos.getId(), joana));
+        Assertions.assertThrows(PermissaoNegadaException.class, () -> turnoService.passar(joana.getId(), pessoa("Helena Prado")));
+        Assertions.assertThrows(PorteiroInvalidoException.class, () -> turnoService.passar(marcos.getId(), marcos));
+        Assertions.assertThrows(PorteiroInvalidoException.class, () -> turnoService.passar(UUID.randomUUID(), marcos));
+        Assertions.assertThrows(PorteiroInvalidoException.class, () -> turnoService.passar(pessoa("Otto Lins").getId(), marcos));
+        Assertions.assertThrows(PorteiroInvalidoException.class, () -> turnoService.passar(pessoa("Helena Prado").getId(), marcos));
+        Assertions.assertEquals("Marcos Ribeiro", quemEstaNaPortaria());
     }
 }

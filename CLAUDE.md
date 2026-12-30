@@ -42,6 +42,9 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
   exige sessão.
 - **Entrar não pede senha.** A pessoa toca no próprio nome (`POST /v1/sessao` com o id). Se for porteiro, o
   `TurnoService.assumir` passa a portaria para ela na mesma transação; o síndico não mexe no turno.
+- **Passar o turno troca a sessão na mesma transação** (`SessaoService.passarTurno`): encerra a de quem passou e devolve o
+  cookie de quem assumiu. O cookie é montado só em `SessaoCookie`.
+- **A leitura de um recado é por pessoa** e é gravada com `ON CONFLICT DO NOTHING`, porque o site marca sozinho e repete.
 - **O sistema está preparado quando existe uma linha em `condominio`.** `POST /v1/preparacao` é aberto e só
   funciona uma vez.
 - **Só um turno aberto e só um condomínio**, garantidos por índice único. O `pg_advisory_xact_lock` do

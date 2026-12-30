@@ -1,6 +1,6 @@
 package br.com.arautoapi.controller.sessao;
 
-import br.com.arautoapi.config.SessaoFilter;
+import br.com.arautoapi.config.SessaoCookie;
 import br.com.arautoapi.model.dto.sessao.SessaoRequest;
 import br.com.arautoapi.model.dto.sessao.SessaoResponse;
 import br.com.arautoapi.model.dto.usuario.QuemPodeEntrarResponse;
@@ -11,10 +11,8 @@ import br.com.arautoapi.service.preparacao.PreparacaoService;
 import br.com.arautoapi.service.sessao.SessaoService;
 import br.com.arautoapi.service.usuario.UsuarioService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,16 +24,11 @@ import java.util.List;
 @RequestMapping("/v1/sessao")
 public class SessaoController implements SessaoDocs {
 
+    private final SessaoCookie sessaoCookie;
     private final SessaoService sessaoService;
     private final UsuarioMapper usuarioMapper;
     private final UsuarioService usuarioService;
     private final PreparacaoService preparacaoService;
-
-    @Value("${arautoapi.sessao.cookie-seguro}")
-    private boolean cookieSeguro;
-
-    @Value("${server.servlet.context-path}")
-    private String caminhoDaAplicacao;
 
     @Override
     public ResponseEntity<SessaoResponse> buscarSessao(UsuarioDTO usuarioDTO) {
@@ -52,7 +45,7 @@ public class SessaoController implements SessaoDocs {
         var sessao = sessaoService.salvar(sessaoRequest);
 
         return ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.SET_COOKIE, montarCookie(sessao.token()).build().toString())
+                .header(HttpHeaders.SET_COOKIE, sessaoCookie.montar(sessao.token()))
                 .body(usuarioMapper.toResponse(sessao.usuario()));
     }
 
@@ -61,15 +54,7 @@ public class SessaoController implements SessaoDocs {
         if (token != null) sessaoService.deletar(token);
 
         return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, montarCookie("").maxAge(0).build().toString())
+                .header(HttpHeaders.SET_COOKIE, sessaoCookie.apagar())
                 .build();
-    }
-
-    private ResponseCookie.ResponseCookieBuilder montarCookie(String valor) {
-        return ResponseCookie.from(SessaoFilter.COOKIE, valor)
-                .httpOnly(true)
-                .sameSite("Strict")
-                .secure(cookieSeguro)
-                .path(caminhoDaAplicacao);
     }
 }

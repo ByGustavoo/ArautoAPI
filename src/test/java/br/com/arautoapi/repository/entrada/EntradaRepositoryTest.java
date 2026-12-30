@@ -1,6 +1,7 @@
 package br.com.arautoapi.repository.entrada;
 
 import br.com.arautoapi.config.AbstractTest;
+import br.com.arautoapi.enums.SituacaoDaEntrada;
 import br.com.arautoapi.repository.unidade.UnidadeRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -51,5 +52,10 @@ class EntradaRepositoryTest extends AbstractTest {
     @Test
     void buscarVisitasTest() {
         Assertions.assertDoesNotThrow(() -> entradaRepository.buscarVisitas(Set.of("carlos souza"), Set.of()));
+    }
+
+    @Test
+    void countBySituacaoAndDataCriacaoGreaterThanEqualTest() {
+        Assertions.assertDoesNotThrow(() -> entradaRepository.countBySituacaoAndDataCriacaoGreaterThanEqual(SituacaoDaEntrada.NEGADA, OffsetDateTime.now().minusDays(1)));
     }
 }

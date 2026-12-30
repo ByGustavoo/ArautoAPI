@@ -20,6 +20,10 @@ public interface EncomendaRepository extends JpaRepository<Encomenda, UUID> {
 
     boolean existsByUnidade(Unidade unidade);
 
+    int countByRetiradaEmGreaterThanEqual(OffsetDateTime inicio);
+
+    int countByDataCriacaoGreaterThanEqual(OffsetDateTime inicio);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT e FROM Encomenda e WHERE e.id = :id")
     Optional<Encomenda> buscarTravando(UUID id);

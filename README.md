@@ -5,7 +5,7 @@
 <br>
 
 <div align="center">
-  API REST do <a href="https://github.com/ByGustavoo/ArautoWeb">Arauto</a>, construída em Spring Boot. O Arauto é um sistema de portaria para condomínios; esta API concentra o login, as permissões, as regras de negócio e a persistência em PostgreSQL.
+  API REST do <a href="https://github.com/ByGustavoo/ArautoWeb">Arauto</a>, construída em Spring Boot. O Arauto é um sistema de portaria para condomínios; esta API concentra a entrada no sistema, as permissões, as regras de negócio e a persistência em PostgreSQL.
 </div>
 
 <br> <br>
@@ -44,7 +44,7 @@
 
 | Parte | O que entrega | Situação |
 |---|---|---|
-| 1 | Projeto, banco, Login, sair e permissões | Construída |
+| 1 | Projeto, banco, primeira vez, entrar sem senha, sair e permissões | Construída |
 | 2 | Usuários do sistema e dados do condomínio | A fazer |
 | 3 | Unidades, moradores e veículos | A fazer |
 | 4 | Autorizações e bloqueios | A fazer |
@@ -60,11 +60,13 @@
 
 * **Sessão:** fica num cookie HttpOnly, que o código da página não consegue ler. O banco guarda só o resumo do código da sessão, nunca o próprio.
 
-* **Fim da sessão:** a do porteiro acaba 12 horas depois do Login, e a do síndico, depois de 30 minutos sem uso. Uma chamada com o cabeçalho `X-Atualizacao-Automatica: true` não conta como uso.
+* **Fim da sessão:** a do porteiro acaba 12 horas depois de entrar, e a do síndico, depois de 30 minutos sem uso. Uma chamada com o cabeçalho `X-Atualizacao-Automatica: true` não conta como uso.
 
-* **Senhas:** guardadas com BCrypt. Depois de 5 erros seguidos, o usuário espera 5 minutos, mesmo que acerte a senha nesse tempo. A resposta 429 leva os segundos que faltam no cabeçalho `Retry-After`.
+* **Primeira vez:** o sistema pede o nome do condomínio, dos síndicos e dos porteiros. Isso só acontece uma vez.
 
-* **Senha provisória:** não abre a sessão. A pessoa cria a própria senha primeiro.
+* **Entrar:** cada pessoa toca no próprio nome, sem senha. O porteiro que entra assume a portaria.
+
+* **Quem pode abrir:** só os endereços em `REDE_PERMITIDA`. Os outros computadores recebem `403`.
 
 * **Permissões:** toda rota exige sessão, e as do síndico respondem `403` ao porteiro. As regras ficam em `SegurancaConfig`.
 
@@ -90,13 +92,11 @@ Obrigatórias nos perfis `dev` e `prod`:
 | `DATABASE_USER` | Usuário do banco |
 | `DATABASE_PASSWORD` | Senha do banco |
 
-Obrigatórias só enquanto o banco não tem síndico, na primeira vez que a API sobe em `prod`:
+Opcional:
 
 | Variável | Descrição |
 |---|---|
-| `SINDICO_NOME` | Nome completo do primeiro síndico |
-| `SINDICO_USUARIO` | Usuário dele, com letras minúsculas, números e ponto |
-| `SINDICO_SENHA_PROVISORIA` | Senha do primeiro acesso, trocada por ele na própria tela |
+| `REDE_PERMITIDA` | Endereços que podem abrir o sistema, separados por vírgula, como `127.0.0.1,192.168.0.0/24`. Sem ela, só o próprio computador |
 
 No perfil `test`, `TestDataBaseConfig` assume `localhost:5434/arauto_teste` quando as variáveis não estão definidas.
 
@@ -118,7 +118,7 @@ docker compose -f docker-compose-postgres.yml up -d
 A aplicação sobe sob o context path `/ArautoAPI`. Em desenvolvimento, a documentação fica em
 `http://localhost:9019/ArautoAPI/swagger-ui.html`; em produção, ela é desligada.
 
-O banco de desenvolvimento já vem com usuários de exemplo, em `src/main/resources/db/dev`. O de
+O banco de desenvolvimento já vem com um condomínio e usuários de exemplo, em `src/main/resources/db/dev`. O de
 produção começa vazio, e essa pasta fica fora do jar.
 
 <br>
@@ -127,9 +127,10 @@ produção começa vazio, e essa pasta fica fora do jar.
 
 | Endpoint | O que faz |
 |---|---|
-| `GET /v1/sessao` | Diz quem está com a sessão aberta, ou `204` quando não há ninguém |
+| `GET /v1/sessao` | Diz se o sistema já foi preparado e quem está com a sessão aberta |
+| `GET /v1/sessao/usuarios` | Lista quem pode entrar |
+| `POST /v1/preparacao` | Cadastra o condomínio, os síndicos e os porteiros na primeira vez |
 | `POST /v1/sessao` | Entra no sistema |
-| `POST /v1/sessao/senha` | Troca a senha provisória e entra |
 | `DELETE /v1/sessao` | Sai do sistema |
 
 Toda chamada que grava leva no cabeçalho `X-XSRF-TOKEN` o valor do cookie `XSRF-TOKEN`, criado na

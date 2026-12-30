@@ -40,17 +40,21 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
   viram um objeto; no `@Query`, os campos dele são lidos com `:#{#objeto.campo}`.
 - **Rota nova do síndico entra em `SegurancaConfig.definirPermissoes`** e no `SegurancaConfigTest`. O resto já
   exige sessão.
-- **Os erros de senha ficam gravados apesar da exceção** por causa do `noRollbackFor` no `LoginService` e no
-  `TentativaLoginService`; sem ele, a espera de 5 minutos nunca começa. Quem acusa isso é o
-  `entrarComErroGravadoTest`, que roda fora da transação dos outros testes. A trava `pg_advisory_xact_lock` impede que tentativas simultâneas passem da conta.
-- **Usuário inexistente também passa pelo BCrypt**, com um hash qualquer, para o tempo de resposta não
-  entregar quais usuários existem.
+- **Entrar não pede senha.** A pessoa toca no próprio nome (`POST /v1/sessao` com o id). Se for porteiro, o
+  `TurnoService.assumir` passa a portaria para ela na mesma transação; o síndico não mexe no turno.
+- **O sistema está preparado quando existe uma linha em `condominio`.** `POST /v1/preparacao` é aberto e só
+  funciona uma vez.
+- **Só um turno aberto e só um condomínio**, garantidos por índice único. O `pg_advisory_xact_lock` do
+  `travar()` faz quem chega junto esperar e receber a recusa certa. O turno anterior é fechado com
+  `saveAndFlush`, porque o Hibernate grava os novos antes de atualizar os antigos.
+- **Só a rede da portaria abre o sistema.** `RedeFilter` compara o endereço da conexão com `REDE_PERMITIDA`
+  (padrão: só o próprio computador) e ignora `X-Forwarded-For`, que qualquer um escreve. Com um servidor na
+  frente da API, todas as chamadas chegam com o endereço dele: nesse caso, a regra vale também nele.
 - **Sem CORS.** O front chama a API pelo mesmo endereço (proxy do Vite em dev), e é isso que deixa o cookie ser
   `SameSite=Strict`. O cookie só leva `Secure` com `arautoapi.sessao.cookie-seguro: true`, porque o uso é em
   HTTP na rede do condomínio.
 - **Dados de exemplo em `db/dev`**, usados por `dev` e `test` e retirados do jar no `bootJar`. As versões de
   `db/migration` e `db/dev` formam uma sequência só. Os ids de `usuarios` são os mesmos de `IDS_FICTICIOS` no
   front, que mistura dados reais e de exemplo até a parte 8.
-- **BCrypt aceita até 72 bytes**, e o front conta bytes, não letras (`validarNovaSenha`).
 - **Toda ação que a tela Registro de ações mostra é gravada em `acoes`**, por `AcaoService.salvar`, na mesma
   transação da própria ação.

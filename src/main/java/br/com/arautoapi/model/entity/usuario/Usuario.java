@@ -23,14 +23,8 @@ public class Usuario {
     @Column(nullable = false, length = 120)
     private String nome;
 
-    @Column(nullable = false, length = 40)
-    private String usuario;
-
-    @Column(nullable = false, length = 60)
-    private String senha;
-
-    @Column(name = "senha_provisoria", nullable = false)
-    private boolean senhaProvisoria;
+    @Column(nullable = false, insertable = false, updatable = false)
+    private Long ordem;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)

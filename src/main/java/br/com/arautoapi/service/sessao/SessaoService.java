@@ -1,13 +1,17 @@
 package br.com.arautoapi.service.sessao;
 
 import br.com.arautoapi.enums.PerfilUsuario;
+import br.com.arautoapi.exceptions.UsuarioSemAcessoException;
 import br.com.arautoapi.model.dto.sessao.ExpiracaoSessaoDTO;
 import br.com.arautoapi.model.dto.sessao.SessaoAbertaDTO;
+import br.com.arautoapi.model.dto.sessao.SessaoRequest;
 import br.com.arautoapi.model.dto.usuario.UsuarioDTO;
 import br.com.arautoapi.model.entity.sessao.Sessao;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import br.com.arautoapi.model.mapper.usuario.UsuarioMapper;
 import br.com.arautoapi.repository.sessao.SessaoRepository;
+import br.com.arautoapi.repository.usuario.UsuarioRepository;
+import br.com.arautoapi.service.turno.TurnoService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -23,6 +27,7 @@ import java.time.OffsetDateTime;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -34,25 +39,17 @@ public class SessaoService {
     private static final Duration DURACAO_DO_PORTEIRO = Duration.ofHours(12);
     private static final Duration ESPERA_DO_SINDICO = Duration.ofMinutes(30);
 
+    private final TurnoService turnoService;
     private final UsuarioMapper usuarioMapper;
     private final SessaoRepository sessaoRepository;
+    private final UsuarioRepository usuarioRepository;
 
     @Transactional
-    public SessaoAbertaDTO salvar(Usuario usuario) {
-        var token = sortearToken();
-        var agora = OffsetDateTime.now();
-        var sessao = new Sessao();
+    public SessaoAbertaDTO salvar(SessaoRequest sessaoRequest) {
+        var usuario = buscarQuemPodeEntrar(sessaoRequest.idUsuario());
+        turnoService.assumir(usuario);
 
-        sessao.setUsuario(usuario);
-        sessao.setUltimoUso(agora);
-        sessao.setDataCriacao(agora);
-        sessao.setToken(resumir(token));
-        usuario.setUltimoAcesso(agora);
-
-        sessaoRepository.save(sessao);
-        log.info("Sessão aberta! - Usuário: {}", usuario.getUsuario());
-
-        return new SessaoAbertaDTO(token, usuarioMapper.toDTO(usuario));
+        return abrir(usuario);
     }
 
     @Transactional
@@ -81,6 +78,28 @@ public class SessaoService {
                 agora.minus(ESPERA_DO_SINDICO));
 
         sessaoRepository.deletarExpiradas(expiracaoSessaoDTO);
+    }
+
+    private Usuario buscarQuemPodeEntrar(UUID idUsuario) {
+        return usuarioRepository.findByIdAndAtivoTrue(idUsuario)
+                .orElseThrow(() -> new UsuarioSemAcessoException("Esta pessoa não pode mais entrar!"));
+    }
+
+    private SessaoAbertaDTO abrir(Usuario usuario) {
+        var token = sortearToken();
+        var agora = OffsetDateTime.now();
+        var sessao = new Sessao();
+
+        sessao.setUsuario(usuario);
+        sessao.setUltimoUso(agora);
+        sessao.setDataCriacao(agora);
+        sessao.setToken(resumir(token));
+        usuario.setUltimoAcesso(agora);
+
+        sessaoRepository.save(sessao);
+        log.info("Sessão aberta! - Usuário: {}", usuario.getId());
+
+        return new SessaoAbertaDTO(token, usuarioMapper.toDTO(usuario));
     }
 
     private boolean vale(Sessao sessao) {

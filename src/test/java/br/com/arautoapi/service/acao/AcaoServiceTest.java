@@ -20,7 +20,7 @@ class AcaoServiceTest extends AbstractTest {
 
     @Test
     void salvarTest() {
-        var helena = buscar(usuarioRepository, usuario -> usuario.getUsuario().equals("helena.prado"));
+        var helena = buscar(usuarioRepository, usuario -> usuario.getNome().equals("Helena Prado"));
         var acaoDTO = new AcaoDTO(TipoAcao.CADASTRO, "Desativou o acesso de", "Otto Lins");
 
         Assertions.assertDoesNotThrow(() -> acaoService.salvar(acaoDTO, helena));

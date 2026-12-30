@@ -12,8 +12,6 @@ public record UsuarioResponse(
 
         String nome,
 
-        String usuario,
-
         PerfilUsuario perfil,
 
         String cargo,

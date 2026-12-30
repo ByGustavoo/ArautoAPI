@@ -1,5 +1,6 @@
 package br.com.arautoapi.config;
 
+import br.com.arautoapi.model.dto.sessao.SessaoRequest;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import br.com.arautoapi.service.sessao.SessaoService;
 import jakarta.servlet.http.Cookie;
@@ -35,9 +36,9 @@ public abstract class AbstractControllerTest extends AbstractTest {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
-    protected Cookie entrarComo(String login) {
-        var usuario = buscar(usuarioRepository, candidato -> candidato.getUsuario().equals(login));
-        return new Cookie(SessaoFilter.COOKIE, sessaoService.salvar(usuario).token());
+    protected Cookie entrarComo(String nome) {
+        var usuario = buscar(usuarioRepository, candidato -> candidato.getNome().equals(nome));
+        return new Cookie(SessaoFilter.COOKIE, sessaoService.salvar(new SessaoRequest(usuario.getId())).token());
     }
 
     protected void testGet(String url, Cookie sessao) throws Exception {

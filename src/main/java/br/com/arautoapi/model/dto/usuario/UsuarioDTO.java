@@ -10,8 +10,6 @@ public record UsuarioDTO(
 
         String nome,
 
-        String usuario,
-
         PerfilUsuario perfil,
 
         String cargo,

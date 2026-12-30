@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.time.OffsetDateTime;
+
 @SpringBootTest
 class EntradaRepositoryTest extends AbstractTest {
 
@@ -28,5 +30,15 @@ class EntradaRepositoryTest extends AbstractTest {
         var unidade = unidadeRepository.findByChave("b-304").orElseThrow();
 
         Assertions.assertDoesNotThrow(() -> entradaRepository.findByUnidadeOrderByDataCriacaoDesc(unidade));
+    }
+
+    @Test
+    void buscarUltimasPorAutorizacaoTest() {
+        Assertions.assertDoesNotThrow(() -> entradaRepository.buscarUltimasPorAutorizacao(OffsetDateTime.now()));
+    }
+
+    @Test
+    void buscarUltimasNegadasPorBloqueioTest() {
+        Assertions.assertDoesNotThrow(() -> entradaRepository.buscarUltimasNegadasPorBloqueio());
     }
 }

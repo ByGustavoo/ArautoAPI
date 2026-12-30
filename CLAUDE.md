@@ -61,6 +61,11 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
 - **`EnderecoUnidadeResponse` e `ValidadeResponse` não mandam campo nulo.** O front descobre se é casa pela existência
   do campo. Em todos os outros, campo sem valor vai como `null`.
 - **Toda mudança em unidade, morador ou veículo começa por `UnidadeService.travarParaMudar`.**
+- **Toda mudança em autorização ou bloqueio começa por `BloqueioService.travar`.** Sem isso, uma autorização feita no mesmo
+  instante do bloqueio continuaria valendo com a placa bloqueada.
+- **`dias` da validade: 0 é domingo.** No Java, `getDayOfWeek().getValue() % 7`. A conta de "vale no dia" fica só em
+  `ValidadeUtil.valeEm`.
+- **Os testes não contam com o "hoje" dos dados de exemplo**: as datas são do dia em que a migração rodou.
 - **Só a rede da portaria abre o sistema.** `RedeFilter` compara o endereço da conexão com `REDE_PERMITIDA`
   (padrão: só o próprio computador) e ignora `X-Forwarded-For`, que qualquer um escreve. Com um servidor na
   frente da API, todas as chamadas chegam com o endereço dele: nesse caso, a regra vale também nele.

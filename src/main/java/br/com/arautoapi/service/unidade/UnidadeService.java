@@ -7,6 +7,7 @@ import br.com.arautoapi.exceptions.UnidadeNaoEncontradaException;
 import br.com.arautoapi.exceptions.UnidadeRepetidaException;
 import br.com.arautoapi.model.dto.acao.AcaoDTO;
 import br.com.arautoapi.model.dto.unidade.AtualizarUnidadeRequest;
+import br.com.arautoapi.model.dto.unidade.EnderecoUnidadeRequest;
 import br.com.arautoapi.model.dto.unidade.TitularRequest;
 import br.com.arautoapi.model.dto.unidade.TotalDaUnidadeDTO;
 import br.com.arautoapi.model.dto.unidade.UnidadeDaListaResponse;
@@ -77,6 +78,11 @@ public class UnidadeService {
     public Unidade buscar(String chave) {
         return unidadeRepository.findByChave(chave)
                 .orElseThrow(() -> new UnidadeNaoEncontradaException("A unidade não existe mais!"));
+    }
+
+    @Transactional(readOnly = true)
+    public Unidade buscar(EnderecoUnidadeRequest enderecoUnidadeRequest) {
+        return buscar(EnderecoUtil.montarChave(enderecoUnidadeMapper.toEntity(enderecoUnidadeRequest)));
     }
 
     @Transactional(readOnly = true)

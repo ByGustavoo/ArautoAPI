@@ -49,6 +49,7 @@ public class SegurancaConfig {
                 .requestMatchers(HttpMethod.PUT, "/v1/condominio").hasRole("SINDICO")
                 .requestMatchers(HttpMethod.PUT, "/v1/unidades/**").hasRole("SINDICO")
                 .requestMatchers(HttpMethod.POST, "/v1/unidades/**").hasRole("SINDICO")
+                .requestMatchers(HttpMethod.POST, "/v1/bloqueios/**").hasRole("SINDICO")
                 .requestMatchers(HttpMethod.DELETE, "/v1/unidades/**").hasRole("SINDICO")
                 .anyRequest().authenticated();
     }

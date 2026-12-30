@@ -1,6 +1,5 @@
 package br.com.arautoapi.service.unidade;
 
-import br.com.arautoapi.exceptions.PlacaBloqueadaException;
 import br.com.arautoapi.exceptions.PlacaRepetidaException;
 import br.com.arautoapi.exceptions.VeiculoNaoEncontradoException;
 import br.com.arautoapi.model.dto.acao.AcaoDTO;
@@ -11,9 +10,9 @@ import br.com.arautoapi.model.entity.unidade.Unidade;
 import br.com.arautoapi.model.entity.unidade.Veiculo;
 import br.com.arautoapi.model.entity.usuario.Usuario;
 import br.com.arautoapi.model.mapper.unidade.VeiculoMapper;
-import br.com.arautoapi.repository.bloqueio.BloqueioRepository;
 import br.com.arautoapi.repository.unidade.VeiculoRepository;
 import br.com.arautoapi.service.acao.AcaoService;
+import br.com.arautoapi.service.bloqueio.BloqueioService;
 import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,8 +27,8 @@ public class VeiculoService {
     private final AcaoService acaoService;
     private final VeiculoMapper veiculoMapper;
     private final UnidadeService unidadeService;
+    private final BloqueioService bloqueioService;
     private final VeiculoRepository veiculoRepository;
-    private final BloqueioRepository bloqueioRepository;
 
     @Transactional
     public UnidadeResponse salvar(String chave, VeiculoRequest veiculoRequest, UsuarioDTO usuarioLogado) {
@@ -71,15 +70,11 @@ public class VeiculoService {
     }
 
     private void validarPlaca(String placa) {
-        var placaBusca = TextoUtil.normalizarPlaca(placa);
-
-        if (veiculoRepository.existsByPlacaBusca(placaBusca)) {
+        if (veiculoRepository.existsByPlacaBusca(TextoUtil.normalizarPlaca(placa))) {
             throw new PlacaRepetidaException("A placa já está em uma unidade!");
         }
 
-        if (bloqueioRepository.existsByPlacaBuscaAndDesbloqueioEmIsNull(placaBusca)) {
-            throw new PlacaBloqueadaException("A placa está bloqueada!");
-        }
+        bloqueioService.validarPlacaLivre(placa);
     }
 
     private void registrar(String descricao, Veiculo veiculo, Usuario autor) {

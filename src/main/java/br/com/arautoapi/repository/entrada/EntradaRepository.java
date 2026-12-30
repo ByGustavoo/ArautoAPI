@@ -1,6 +1,7 @@
 package br.com.arautoapi.repository.entrada;
 
 import br.com.arautoapi.enums.SituacaoDaEntrada;
+import br.com.arautoapi.model.dto.entrada.MovimentoDTO;
 import br.com.arautoapi.model.dto.entrada.UltimaEntradaDTO;
 import br.com.arautoapi.model.entity.entrada.Entrada;
 import br.com.arautoapi.model.entity.unidade.Unidade;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -27,6 +29,17 @@ public interface EntradaRepository extends JpaRepository<Entrada, UUID> {
     @EntityGraph(attributePaths = {"unidade", "porteiro", "autorizacao", "anulacao.por"})
     @Query("SELECT e FROM Entrada e WHERE e.dataCriacao >= :inicio AND e.dataCriacao < :fim ORDER BY e.dataCriacao DESC")
     List<Entrada> buscarNoPeriodo(OffsetDateTime inicio, OffsetDateTime fim);
+
+    @Query("SELECT MIN(e.dataCriacao) FROM Entrada e")
+    Optional<OffsetDateTime> buscarDataDaPrimeira();
+
+    @Query("""
+            SELECT new br.com.arautoapi.model.dto.entrada.MovimentoDTO(e.dataCriacao, e.nome, e.tipo, e.situacao, e.unidade.id)
+            FROM Entrada e
+            WHERE e.dataCriacao >= :inicio AND e.dataCriacao < :fim
+            ORDER BY e.dataCriacao DESC
+            """)
+    List<MovimentoDTO> buscarMovimento(OffsetDateTime inicio, OffsetDateTime fim);
 
     @EntityGraph(attributePaths = {"unidade", "porteiro"})
     @Query("""

@@ -51,7 +51,7 @@
 | 5 | Portaria, Consulta, Registrar entrada e Entradas | Construída |
 | 6 | Encomendas | Construída |
 | 7 | Passagem de turno | Construída |
-| 8 | Registro de ações, Dashboard e Relatórios | A fazer |
+| 8 | Registro de ações, Dashboard e Relatórios | Construída |
 | 9 | Revisão geral com dois perfis ao mesmo tempo | A fazer |
 
 <br>
@@ -176,6 +176,9 @@ produção começa vazio, e essa pasta fica fora do jar.
 | `POST /v1/recados/leituras` | Marca recados como lidos |
 | `POST /v1/recados/{id}/resolucao` | Resolve um recado |
 | `DELETE /v1/recados/{id}/resolucao` | Reabre um recado |
+| `GET /v1/dashboard?inicio=&fim=` | Busca os números do Dashboard |
+| `GET /v1/relatorios?inicio=&fim=` | Busca os relatórios do período |
+| `GET /v1/acoes?inicio=&fim=` | Lista quem fez o quê no período |
 
 Toda chamada que grava leva no cabeçalho `X-XSRF-TOKEN` o valor do cookie `XSRF-TOKEN`, criado na
 primeira resposta da API.

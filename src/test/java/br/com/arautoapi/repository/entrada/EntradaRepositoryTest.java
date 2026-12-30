@@ -58,4 +58,14 @@ class EntradaRepositoryTest extends AbstractTest {
     void countBySituacaoAndDataCriacaoGreaterThanEqualTest() {
         Assertions.assertDoesNotThrow(() -> entradaRepository.countBySituacaoAndDataCriacaoGreaterThanEqual(SituacaoDaEntrada.NEGADA, OffsetDateTime.now().minusDays(1)));
     }
+
+    @Test
+    void buscarDataDaPrimeiraTest() {
+        Assertions.assertDoesNotThrow(() -> entradaRepository.buscarDataDaPrimeira());
+    }
+
+    @Test
+    void buscarMovimentoTest() {
+        Assertions.assertDoesNotThrow(() -> entradaRepository.buscarMovimento(OffsetDateTime.now().minusDays(1), OffsetDateTime.now()));
+    }
 }

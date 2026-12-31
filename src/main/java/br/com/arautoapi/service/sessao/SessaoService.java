@@ -60,6 +60,7 @@ public class SessaoService {
 
     @Transactional
     public SessaoAbertaDTO passarTurno(TurnoRequest turnoRequest, SessaoAbertaDTO sessaoAtual) {
+        log.info("Passando o turno... - De: [{}] - Para: [{}]", sessaoAtual.usuario().id(), turnoRequest.idPorteiro());
         usuarioRepository.travar();
         var autor = permissaoService.buscarUsuario(sessaoAtual.usuario());
         var proximo = turnoService.passar(turnoRequest.idPorteiro(), autor);
@@ -81,12 +82,14 @@ public class SessaoService {
 
     @Transactional
     public void deletar(String token) {
+        log.info("Encerrando a sessão...");
         sessaoRepository.deletarPorToken(resumir(token));
     }
 
     @Transactional
     @Scheduled(fixedRate = 1, timeUnit = TimeUnit.HOURS)
     public void deletarExpiradas() {
+        log.info("Deletando as sessões expiradas...");
         var agora = OffsetDateTime.now();
         var expiracaoSessaoDTO = new ExpiracaoSessaoDTO(
                 PerfilUsuario.PORTEIRO,
@@ -98,7 +101,10 @@ public class SessaoService {
 
     private Usuario buscarQuemPodeEntrar(UUID idUsuario) {
         return usuarioRepository.findByIdAndAtivoTrue(idUsuario)
-                .orElseThrow(() -> new UsuarioSemAcessoException("Esta pessoa não pode mais entrar!"));
+                .orElseThrow(() -> {
+                    log.error("Esta pessoa não pode mais entrar! - ID: [{}]", idUsuario);
+                    return new UsuarioSemAcessoException("Esta pessoa não pode mais entrar!");
+                });
     }
 
     private SessaoAbertaDTO abrir(Usuario usuario) {
@@ -106,7 +112,7 @@ public class SessaoService {
         var agora = OffsetDateTime.now();
         usuario.setUltimoAcesso(agora);
         sessaoRepository.save(sessaoMapper.toEntity(usuario, resumir(token), agora));
-        log.info("Sessão aberta! - Usuário: {}", usuario.getId());
+        log.info("Sessão aberta! - Usuário: [{}]", usuario.getId());
 
         return new SessaoAbertaDTO(token, usuarioMapper.toDTO(usuario));
     }

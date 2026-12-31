@@ -10,11 +10,13 @@ import br.com.arautoapi.service.acao.AcaoService;
 import br.com.arautoapi.util.DataUtil;
 import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CancelamentoAutorizacaoService {
@@ -30,6 +32,7 @@ public class CancelamentoAutorizacaoService {
 
     @Transactional
     public void cancelarAtingidas(Bloqueio bloqueio, Usuario autor) {
+        log.info("Cancelando as autorizações atingidas pelo bloqueio... - ID do Bloqueio: [{}]", bloqueio.getId());
         autorizacaoRepository.buscarNaoTerminadas(DataUtil.hoje())
                 .stream()
                 .filter(autorizacao -> foiAtingida(autorizacao, bloqueio))

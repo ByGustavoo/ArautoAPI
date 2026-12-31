@@ -21,6 +21,7 @@ import br.com.arautoapi.service.usuario.PermissaoService;
 import br.com.arautoapi.util.DataUtil;
 import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class EncomendaService {
@@ -42,6 +44,7 @@ public class EncomendaService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public EncomendasResponse listar() {
+        log.info("Listando as encomendas...");
         var retiradas = encomendaRepository.findByRetiradaEmGreaterThanEqualOrderByRetiradaEmDesc(DataUtil.inicioDoDia(DataUtil.hoje().minusDays(29)))
                 .stream()
                 .map(this::montarRetirada)
@@ -76,6 +79,7 @@ public class EncomendaService {
 
     @Transactional
     public EncomendaResponse salvar(EncomendaRequest encomendaRequest, UsuarioDTO usuarioLogado) {
+        log.info("Salvando a encomenda... - Volumes: {} - Usuário: [{}]", encomendaRequest.volumes(), usuarioLogado.id());
         var autor = permissaoService.buscarUsuario(usuarioLogado);
         var unidade = unidadeService.buscar(encomendaRequest.unidade());
 
@@ -87,10 +91,17 @@ public class EncomendaService {
 
     @Transactional
     public RetiradaResponse retirar(UUID id, RetiradaRequest retiradaRequest, UsuarioDTO usuarioLogado) {
+        log.info("Salvando a retirada da encomenda... - ID: [{}] - Usuário: [{}]", id, usuarioLogado.id());
         var autor = permissaoService.buscarUsuario(usuarioLogado);
         var encomenda = encomendaRepository.buscarTravando(id)
-                .orElseThrow(() -> new EncomendaNaoEncontradaException("A encomenda não existe!"));
-        if (encomenda.getRetiradaEm() != null) throw new EncomendaJaRetiradaException("A encomenda não está mais pendente!");
+                .orElseThrow(() -> {
+                    log.warn("A encomenda não existe! - ID: [{}]", id);
+                    return new EncomendaNaoEncontradaException("A encomenda não existe!");
+                });
+        if (encomenda.getRetiradaEm() != null) {
+            log.error("A encomenda não está mais pendente!");
+            throw new EncomendaJaRetiradaException("A encomenda não está mais pendente!");
+        }
 
         encomendaMapper.retirar(retiradaRequest, new Autoria(autor, OffsetDateTime.now()), encomenda);
         acaoService.salvar(AcaoDTO.sobreRetirada("Entregou " + descreverVolumes(encomenda) + " a", encomenda), autor);

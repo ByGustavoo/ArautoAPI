@@ -115,11 +115,41 @@ docker compose -f docker-compose-postgres.yml up -d
 ./gradlew bootRun --args="--spring.profiles.active=prod"
 ```
 
+Produção no Docker, com as variáveis em um arquivo `.env` igual ao `.env.example`:
+
+```bash
+# Só na primeira vez, se o banco for o PostgreSQL do docker-compose-postgres.yml
+docker exec ArautoPostgres createdb -U postgres arauto_prod
+
+# Monta a imagem e sobe a API na porta 9029
+docker compose -f docker-compose-arautoapi.yml up -d --build
+```
+
+O container só atende o computador onde está. Para abrir a outros, a regra de quem pode entrar precisa ficar no servidor
+da frente, porque dentro do Docker a API vê todos com o mesmo endereço.
+
 A aplicação sobe sob o context path `/ArautoAPI`. Em desenvolvimento, a documentação fica em
 `http://localhost:9019/ArautoAPI/swagger-ui.html`; em produção, ela é desligada.
 
 O banco de desenvolvimento já vem com um condomínio e usuários de exemplo, em `src/main/resources/db/dev`. O de
 produção começa vazio, e essa pasta fica fora do jar.
+
+<br>
+
+## 📝 Logs
+
+Cada linha traz a hora, a thread, o nível e a classe entre parênteses:
+
+```
+21:07:54.282 [http-nio-9029-exec-7] ERROR (UnidadeService) - A unidade já existe!
+```
+
+| Perfil | O que aparece |
+|---|---|
+| `dev` e `test` | Tudo, inclusive o SQL e os valores das consultas |
+| `prod` | De `INFO` para cima, sem SQL. Também grava em `logs/ArautoAPI.log`, um arquivo por dia, guardado por 30 dias |
+
+Os logs da API usam só ids: nome, documento, telefone e placa ficam de fora.
 
 <br>
 
@@ -222,7 +252,7 @@ src/main/java/br/com/arautoapi
 src/main/resources
 ├── application.yaml            # Configuração por perfil (dev, prod, test)
 ├── banner.txt                  # Banner com versão e data do build
-├── log4j2.xml                  # Configuração de logging
+├── log4j2.xml                  # Formato e destino dos logs
 ├── db/migration                # Migrations do Flyway
 └── db/dev                      # Dados de exemplo, só nos perfis dev e test
 

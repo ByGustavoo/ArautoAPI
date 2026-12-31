@@ -38,6 +38,7 @@ public class PreparacaoService {
 
     @Transactional
     public SessaoResponse salvar(PreparacaoRequest preparacaoRequest) {
+        log.info("Preparando o sistema...");
         condominioRepository.travar();
         validarPrimeiraVez();
         validarPessoas(preparacaoRequest);

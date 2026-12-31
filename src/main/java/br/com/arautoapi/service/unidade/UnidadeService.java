@@ -29,6 +29,7 @@ import br.com.arautoapi.service.acao.AcaoService;
 import br.com.arautoapi.service.usuario.PermissaoService;
 import br.com.arautoapi.util.EnderecoUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +42,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UnidadeService {
@@ -58,6 +60,7 @@ public class UnidadeService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public List<UnidadeDaListaResponse> listar() {
+        log.info("Listando as unidades...");
         var pendentes = encomendaRepository.contarPendentesPorUnidade()
                 .stream()
                 .collect(Collectors.toMap(TotalDaUnidadeDTO::idUnidade, TotalDaUnidadeDTO::total));
@@ -91,7 +94,10 @@ public class UnidadeService {
     @Transactional(readOnly = true)
     public Unidade buscar(String chave) {
         return unidadeRepository.findByChave(chave)
-                .orElseThrow(() -> new UnidadeNaoEncontradaException("A unidade não existe mais!"));
+                .orElseThrow(() -> {
+                    log.warn("A unidade não existe mais! - Chave: {}", chave);
+                    return new UnidadeNaoEncontradaException("A unidade não existe mais!");
+                });
     }
 
     @Transactional(readOnly = true)
@@ -109,9 +115,13 @@ public class UnidadeService {
 
     @Transactional
     public UnidadeResponse salvar(UnidadeRequest unidadeRequest, UsuarioDTO usuarioLogado) {
+        log.info("Salvando a unidade... - Usuário: [{}]", usuarioLogado.id());
         var autor = travarParaMudar(usuarioLogado);
         var chave = EnderecoUtil.montarChave(enderecoUnidadeMapper.toEntity(unidadeRequest.unidade()));
-        if (unidadeRepository.existsByChave(chave)) throw new UnidadeRepetidaException("A unidade já existe!");
+        if (unidadeRepository.existsByChave(chave)) {
+            log.error("A unidade já existe!");
+            throw new UnidadeRepetidaException("A unidade já existe!");
+        }
         validarRamalLivre(unidadeRequest.ramal(), chave);
 
         var unidade = unidadeRepository.save(unidadeMapper.toEntity(unidadeRequest, chave));
@@ -123,6 +133,7 @@ public class UnidadeService {
 
     @Transactional
     public UnidadeResponse atualizar(String chave, AtualizarUnidadeRequest atualizarUnidadeRequest, UsuarioDTO usuarioLogado) {
+        log.info("Atualizando a unidade... - Unidade: {} - Usuário: [{}]", chave, usuarioLogado.id());
         var autor = travarParaMudar(usuarioLogado);
         var unidade = buscar(chave);
         validarRamalLivre(atualizarUnidadeRequest.ramal(), chave);
@@ -135,9 +146,13 @@ public class UnidadeService {
 
     @Transactional
     public void deletar(String chave, UsuarioDTO usuarioLogado) {
+        log.info("Deletando a unidade... - Unidade: {} - Usuário: [{}]", chave, usuarioLogado.id());
         var autor = travarParaMudar(usuarioLogado);
         var unidade = buscar(chave);
-        if (!vinculoUnidadeService.podeExcluir(unidade)) throw new UnidadeComHistoricoException("A unidade tem moradores, veículos ou histórico!");
+        if (!vinculoUnidadeService.podeExcluir(unidade)) {
+            log.error("A unidade tem moradores, veículos ou histórico!");
+            throw new UnidadeComHistoricoException("A unidade tem moradores, veículos ou histórico!");
+        }
 
         unidadeRepository.delete(unidade);
         registrar("Excluiu a unidade", unidade, autor);
@@ -156,7 +171,10 @@ public class UnidadeService {
     private void validarRamalLivre(String ramal, String chave) {
         var repetido = unidadeRepository.findByRamal(ramal).filter(dona -> !dona.getChave().equals(chave));
 
-        if (repetido.isPresent()) throw new RamalRepetidoException("O ramal já é de outra unidade!");
+        if (repetido.isPresent()) {
+            log.error("O ramal já é de outra unidade!");
+            throw new RamalRepetidoException("O ramal já é de outra unidade!");
+        }
     }
 
     private void salvarTitular(TitularRequest titularRequest, Unidade unidade) {

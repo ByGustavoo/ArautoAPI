@@ -10,10 +10,12 @@ import br.com.arautoapi.repository.acao.AcaoRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import br.com.arautoapi.util.DataUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AcaoService {
@@ -25,6 +27,7 @@ public class AcaoService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public RegistroDeAcoesResponse buscar(PeriodoDTO periodo) {
+        log.info("Listando as ações... - Início: {} - Fim: {}", periodo.inicio(), periodo.fim());
         var inicio = DataUtil.inicioDoDia(periodo.inicio());
         var fim = DataUtil.inicioDoDia(periodo.fim().plusDays(1));
 

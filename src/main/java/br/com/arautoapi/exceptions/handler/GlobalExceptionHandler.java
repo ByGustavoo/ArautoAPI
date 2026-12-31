@@ -38,6 +38,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -581,7 +582,7 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex, HttpServletRequest pHttpServletRequest) {
 
-        log.warn("Conflito de integridade em {}", pHttpServletRequest.getRequestURI(), ex);
+        log.warn("Conflito de integridade em {} - Restrição: {}", pHttpServletRequest.getRequestURI(), buscarRestricao(ex));
 
         var response = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
@@ -658,6 +659,12 @@ public class GlobalExceptionHandler implements AuthenticationEntryPoint, AccessD
                 "Ocorreu um erro inesperado no servidor!");
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+
+    private String buscarRestricao(DataIntegrityViolationException ex) {
+        return ex.getCause() instanceof ConstraintViolationException violacao
+                ? violacao.getConstraintName()
+                : ex.getClass().getSimpleName();
     }
 
     private void escrever(ErrorResponse response, HttpServletResponse pHttpServletResponse) throws IOException {

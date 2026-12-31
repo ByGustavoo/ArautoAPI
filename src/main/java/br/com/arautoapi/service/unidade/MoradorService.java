@@ -15,6 +15,7 @@ import br.com.arautoapi.repository.unidade.MoradorRepository;
 import br.com.arautoapi.service.acao.AcaoService;
 import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,6 +24,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MoradorService {
@@ -34,6 +36,7 @@ public class MoradorService {
 
     @Transactional
     public UnidadeResponse salvar(String chave, MoradorRequest moradorRequest, UsuarioDTO usuarioLogado) {
+        log.info("Salvando o morador... - Unidade: {} - Usuário: [{}]", chave, usuarioLogado.id());
         var autor = unidadeService.travarParaMudar(usuarioLogado);
         var unidade = unidadeService.buscar(chave);
         var outros = moradorRepository.findByUnidadeOrderByTitularDescOrdem(unidade);
@@ -50,6 +53,7 @@ public class MoradorService {
 
     @Transactional
     public UnidadeResponse atualizar(String chave, UUID id, MoradorRequest moradorRequest, UsuarioDTO usuarioLogado) {
+        log.info("Atualizando o morador... - ID: [{}] - Unidade: {} - Usuário: [{}]", id, chave, usuarioLogado.id());
         var autor = unidadeService.travarParaMudar(usuarioLogado);
         var unidade = unidadeService.buscar(chave);
         var moradores = moradorRepository.findByUnidadeOrderByTitularDescOrdem(unidade);
@@ -68,6 +72,7 @@ public class MoradorService {
 
     @Transactional
     public void deletar(RemocaoDeMoradorDTO remocaoDeMoradorDTO, UsuarioDTO usuarioLogado) {
+        log.info("Deletando o morador... - ID: [{}] - Usuário: [{}]", remocaoDeMoradorDTO.idMorador(), usuarioLogado.id());
         var autor = unidadeService.travarParaMudar(usuarioLogado);
         var unidade = unidadeService.buscar(remocaoDeMoradorDTO.chave());
         var moradores = moradorRepository.findByUnidadeOrderByTitularDescOrdem(unidade);
@@ -84,7 +89,10 @@ public class MoradorService {
         return moradores.stream()
                 .filter(morador -> morador.getId().equals(id))
                 .findFirst()
-                .orElseThrow(() -> new MoradorNaoEncontradoException("A pessoa não mora mais na unidade!"));
+                .orElseThrow(() -> {
+                    log.warn("A pessoa não mora mais na unidade! - ID: [{}]", id);
+                    return new MoradorNaoEncontradoException("A pessoa não mora mais na unidade!");
+                });
     }
 
     private List<Morador> listarOutros(List<Morador> moradores, Morador morador) {
@@ -93,6 +101,7 @@ public class MoradorService {
 
     private void validarNomeLivre(List<Morador> outros, String nome) {
         if (outros.stream().anyMatch(outro -> TextoUtil.mesmoNome(outro.getNome(), nome))) {
+            log.error("A pessoa já mora na unidade!");
             throw new MoradorRepetidoException("A pessoa já mora na unidade!");
         }
     }
@@ -115,7 +124,10 @@ public class MoradorService {
         return Optional.of(outros.stream()
                 .filter(outro -> outro.getId().equals(idNovoTitular))
                 .findFirst()
-                .orElseThrow(() -> new TitularObrigatorioException("Escolha quem passa a ser titular!")));
+                .orElseThrow(() -> {
+                    log.error("Escolha quem passa a ser titular!");
+                    return new TitularObrigatorioException("Escolha quem passa a ser titular!");
+                }));
     }
 
     private String descreverMudanca(Morador morador, MoradorRequest moradorRequest) {

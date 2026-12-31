@@ -11,12 +11,14 @@ import br.com.arautoapi.service.entrada.EntradaService;
 import br.com.arautoapi.service.recado.RecadoService;
 import br.com.arautoapi.service.turno.TurnoService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PortariaService {
@@ -29,6 +31,7 @@ public class PortariaService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PainelPortariaResponse buscarPainel(UsuarioDTO usuarioLogado) {
+        log.debug("Buscando o painel da portaria... - Usuário: [{}]", usuarioLogado.id());
         var naoLidosPrimeiro = recadoService.listarEmAberto(usuarioLogado)
                 .stream()
                 .sorted(Comparator.comparing(RecadoResponse::lido))
@@ -43,6 +46,7 @@ public class PortariaService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ResumoPortariaResponse buscarResumo(UsuarioDTO usuarioLogado) {
+        log.debug("Buscando o resumo da portaria... - Usuário: [{}]", usuarioLogado.id());
         var pendentes = encomendaService.listarPendentes();
         var recados = recadoService.listarEmAberto(usuarioLogado);
 

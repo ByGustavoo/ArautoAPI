@@ -17,6 +17,7 @@ import br.com.arautoapi.service.recado.RecadoService;
 import br.com.arautoapi.service.usuario.UsuarioService;
 import br.com.arautoapi.util.DataUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PassagemDeTurnoService {
@@ -39,6 +41,7 @@ public class PassagemDeTurnoService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PassagemDeTurnoResponse buscar(UsuarioDTO usuarioLogado) {
+        log.info("Buscando o turno atual... - Usuário: [{}]", usuarioLogado.id());
         var pendentes = encomendaService.listarPendentes();
 
         return new PassagemDeTurnoResponse(

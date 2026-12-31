@@ -72,7 +72,7 @@ public class VeiculoService {
     private Veiculo buscar(Unidade unidade, UUID id) {
         return veiculoRepository.findByIdAndUnidade(id, unidade)
                 .orElseThrow(() -> {
-                    log.warn("O veículo não está mais na unidade! - ID: [{}]", id);
+                    log.error("O veículo não está mais na unidade! - ID: [{}]", id);
                     return new VeiculoNaoEncontradoException("O veículo não está mais na unidade!");
                 });
     }

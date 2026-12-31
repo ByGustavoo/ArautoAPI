@@ -95,7 +95,7 @@ public class EncomendaService {
         var autor = permissaoService.buscarUsuario(usuarioLogado);
         var encomenda = encomendaRepository.buscarTravando(id)
                 .orElseThrow(() -> {
-                    log.warn("A encomenda não existe! - ID: [{}]", id);
+                    log.error("A encomenda não existe! - ID: [{}]", id);
                     return new EncomendaNaoEncontradaException("A encomenda não existe!");
                 });
         if (encomenda.getRetiradaEm() != null) {

@@ -90,7 +90,7 @@ public class MoradorService {
                 .filter(morador -> morador.getId().equals(id))
                 .findFirst()
                 .orElseThrow(() -> {
-                    log.warn("A pessoa não mora mais na unidade! - ID: [{}]", id);
+                    log.error("A pessoa não mora mais na unidade! - ID: [{}]", id);
                     return new MoradorNaoEncontradoException("A pessoa não mora mais na unidade!");
                 });
     }

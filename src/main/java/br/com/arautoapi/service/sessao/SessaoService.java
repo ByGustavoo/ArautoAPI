@@ -136,6 +136,7 @@ public class SessaoService {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException ex) {
+            log.error("O Java instalado não tem o algoritmo SHA-256!", ex);
             throw new IllegalStateException("O Java instalado não tem o algoritmo SHA-256!", ex);
         }
     }

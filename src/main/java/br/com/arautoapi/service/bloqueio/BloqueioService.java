@@ -83,7 +83,7 @@ public class BloqueioService {
         var autor = permissaoService.buscarSindico(usuarioLogado);
         var bloqueio = bloqueioRepository.findByIdAndDesbloqueioEmIsNull(id)
                 .orElseThrow(() -> {
-                    log.warn("O bloqueio não existe mais! - ID: [{}]", id);
+                    log.error("O bloqueio não existe mais! - ID: [{}]", id);
                     return new BloqueioNaoEncontradoException("O bloqueio não existe mais!");
                 });
 

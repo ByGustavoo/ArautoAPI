@@ -130,7 +130,7 @@ public class AutorizacaoService {
     private Autorizacao buscar(UUID id) {
         return autorizacaoRepository.findByIdAndCancelamentoEmIsNull(id)
                 .orElseThrow(() -> {
-                    log.warn("A autorização não existe mais! - ID: [{}]", id);
+                    log.error("A autorização não existe mais! - ID: [{}]", id);
                     return new AutorizacaoNaoEncontradaException("A autorização não existe mais!");
                 });
     }

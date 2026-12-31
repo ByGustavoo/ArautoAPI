@@ -95,7 +95,7 @@ public class UnidadeService {
     public Unidade buscar(String chave) {
         return unidadeRepository.findByChave(chave)
                 .orElseThrow(() -> {
-                    log.warn("A unidade não existe mais! - Chave: {}", chave);
+                    log.error("A unidade não existe mais! - Chave: {}", chave);
                     return new UnidadeNaoEncontradaException("A unidade não existe mais!");
                 });
     }

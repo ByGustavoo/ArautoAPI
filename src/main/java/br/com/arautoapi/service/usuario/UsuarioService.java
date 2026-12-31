@@ -130,7 +130,7 @@ public class UsuarioService {
     private Usuario buscar(UUID id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("O usuário não existe! - ID: [{}]", id);
+                    log.error("O usuário não existe! - ID: [{}]", id);
                     return new UsuarioNaoEncontradoException("O usuário não existe!");
                 });
     }

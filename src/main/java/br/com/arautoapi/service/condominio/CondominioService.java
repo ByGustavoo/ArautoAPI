@@ -43,7 +43,11 @@ public class CondominioService {
         condominioRepository.travar();
 
         var nome = condominioRequest.nome().strip().replaceAll("\\s+", " ");
-        var condominio = condominioRepository.findFirstBy().orElseThrow(EntityNotFoundException::new);
+        var condominio = condominioRepository.findFirstBy()
+                .orElseThrow(() -> {
+                    log.error("O condomínio ainda não foi cadastrado!");
+                    return new EntityNotFoundException("O condomínio ainda não foi cadastrado!");
+                });
 
         if (!nome.equals(condominio.getNome())) mudarNome(condominio, nome, usuarioLogado);
 

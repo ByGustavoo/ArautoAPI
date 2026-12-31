@@ -115,7 +115,7 @@ public class EntradaService {
         var autor = permissaoService.buscarUsuario(usuarioLogado);
         var entrada = entradaRepository.findById(id)
                 .orElseThrow(() -> {
-                    log.warn("A entrada não existe! - ID: [{}]", id);
+                    log.error("A entrada não existe! - ID: [{}]", id);
                     return new EntradaNaoEncontradaException("A entrada não existe!");
                 });
         validarAnulacao(entrada, autor);

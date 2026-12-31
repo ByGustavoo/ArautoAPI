@@ -111,7 +111,7 @@ public class RecadoService {
     }
 
     private RecadoNaoEncontradoException montarNaoEncontrado() {
-        log.warn("O recado não existe mais!");
+        log.error("O recado não existe mais!");
         return new RecadoNaoEncontradoException("O recado não existe mais!");
     }
 

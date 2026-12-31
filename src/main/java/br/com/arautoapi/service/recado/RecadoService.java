@@ -67,6 +67,7 @@ public class RecadoService {
 
         leituraDeRecadoRepository.salvarQueFaltam(autor.getId(), Set.of(recado.getId()));
         acaoService.salvar(AcaoDTO.sobreRecadoNovo(), autor);
+        log.info("Recado salvo! - ID: [{}]", recado.getId());
 
         return recadoMapper.toResponse(recado, true);
     }

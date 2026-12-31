@@ -87,6 +87,7 @@ public class AutorizacaoService {
 
         var autorizacao = autorizacaoRepository.saveAndFlush(autorizacaoMapper.toEntity(autorizacaoRequest, unidade, autor));
         acaoService.salvar(AcaoDTO.sobreAutorizacao("Autorizou", autorizacao), autor);
+        log.info("Autorização salva! - ID: [{}]", autorizacao.getId());
 
         return autorizacaoMapper.toResponse(autorizacao, null);
     }

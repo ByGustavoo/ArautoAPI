@@ -85,6 +85,7 @@ public class EncomendaService {
 
         var encomenda = encomendaRepository.saveAndFlush(encomendaMapper.toEntity(encomendaRequest, unidade, autor));
         acaoService.salvar(AcaoDTO.sobreChegada("Registrou " + descreverVolumes(encomenda) + " para", encomenda), autor);
+        log.info("Encomenda salva! - ID: [{}]", encomenda.getId());
 
         return encomendaMapper.toResponse(encomenda);
     }

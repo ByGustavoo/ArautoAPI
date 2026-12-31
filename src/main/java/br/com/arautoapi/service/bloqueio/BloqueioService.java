@@ -72,6 +72,7 @@ public class BloqueioService {
         var bloqueio = bloqueioRepository.saveAndFlush(bloqueioMapper.toEntity(bloqueioRequest, autor));
         acaoService.salvar(AcaoDTO.sobreBloqueio("Bloqueou", bloqueio), autor);
         cancelamentoAutorizacaoService.cancelarAtingidas(bloqueio, autor);
+        log.info("Bloqueio salvo! - ID: [{}]", bloqueio.getId());
 
         return bloqueioMapper.toResponse(bloqueio);
     }

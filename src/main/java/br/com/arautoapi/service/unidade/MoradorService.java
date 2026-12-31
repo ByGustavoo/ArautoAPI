@@ -47,6 +47,7 @@ public class MoradorService {
         morador.setTitular(assume);
         moradorRepository.save(morador);
         registrar("Adicionou o cadastro de", morador, autor);
+        log.info("Morador salvo! - ID: [{}]", morador.getId());
 
         return unidadeService.detalhar(unidade);
     }

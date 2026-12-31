@@ -70,6 +70,7 @@ public class UsuarioService {
 
         var usuario = usuarioRepository.saveAndFlush(usuarioMapper.toEntity(usuarioRequest, autor));
         registrar("Criou o usuário de", usuario, autor);
+        log.info("Usuário salvo! - ID: [{}]", usuario.getId());
 
         return usuarioMapper.toUsuarioDoSistemaResponse(usuario);
     }

@@ -41,6 +41,7 @@ public class VeiculoService {
 
         var veiculo = veiculoRepository.save(veiculoMapper.toEntity(veiculoRequest, unidade));
         registrar("Adicionou o veículo", veiculo, autor);
+        log.info("Veículo salvo! - ID: [{}]", veiculo.getId());
 
         return unidadeService.detalhar(unidade);
     }

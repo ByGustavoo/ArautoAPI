@@ -90,6 +90,7 @@ public class EntradaService {
         var entrada = entradaRepository.saveAndFlush(entradaMapper.toEntity(entradaRequest, unidade, autorizacao, porteiro));
         pessoaService.guardar(entrada, entradaRequest.documento());
         acaoService.salvar(AcaoDTO.sobreEntrada("Registrou a entrada de", entrada), porteiro);
+        log.info("Entrada salva! - ID: [{}]", entrada.getId());
 
         return entradaMapper.toVisitaResponse(entrada);
     }
@@ -104,6 +105,7 @@ public class EntradaService {
         var entrada = entradaRepository.saveAndFlush(entradaMapper.toEntity(entradaNegadaRequest, unidade, porteiro));
         pessoaService.guardar(entrada, entradaNegadaRequest.documento());
         acaoService.salvar(AcaoDTO.sobreEntrada("Negou a entrada de", entrada), porteiro);
+        log.info("Entrada negada salva! - ID: [{}]", entrada.getId());
 
         return entradaMapper.toVisitaResponse(entrada);
     }

@@ -127,6 +127,7 @@ public class UnidadeService {
         var unidade = unidadeRepository.save(unidadeMapper.toEntity(unidadeRequest, chave));
         salvarTitular(unidadeRequest.titular(), unidade);
         registrar("Cadastrou a unidade", unidade, autor);
+        log.info("Unidade salva! - Unidade: {}", unidade.getChave());
 
         return detalhar(unidade);
     }

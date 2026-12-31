@@ -1,0 +1,6 @@
+.env
+.run
+.idea
+.gradle
+build
+logs

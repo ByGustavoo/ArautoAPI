@@ -18,6 +18,7 @@ import br.com.arautoapi.service.acao.AcaoService;
 import br.com.arautoapi.service.usuario.PermissaoService;
 import br.com.arautoapi.util.DataUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RecadoService {
@@ -59,17 +61,20 @@ public class RecadoService {
 
     @Transactional
     public RecadoResponse salvar(RecadoRequest recadoRequest, UsuarioDTO usuarioLogado) {
+        log.info("Salvando o recado... - Categoria: {} - Usuário: [{}]", recadoRequest.categoria(), usuarioLogado.id());
         var autor = permissaoService.buscarUsuario(usuarioLogado);
         var recado = recadoRepository.saveAndFlush(recadoMapper.toEntity(recadoRequest, autor));
 
         leituraDeRecadoRepository.salvarQueFaltam(autor.getId(), Set.of(recado.getId()));
         acaoService.salvar(AcaoDTO.sobreRecadoNovo(), autor);
+        log.info("Recado salvo! - ID: [{}]", recado.getId());
 
         return recadoMapper.toResponse(recado, true);
     }
 
     @Transactional
     public void marcarComoLidos(LeituraRecadosRequest leituraRecadosRequest, UsuarioDTO usuarioLogado) {
+        log.info("Marcando os recados como lidos... - Quantidade: {} - Usuário: [{}]", leituraRecadosRequest.idsDosRecados().size(), usuarioLogado.id());
         var ids = Set.copyOf(leituraRecadosRequest.idsDosRecados());
         if (recadoRepository.countByIdIn(ids) < ids.size()) throw montarNaoEncontrado();
 
@@ -78,6 +83,7 @@ public class RecadoService {
 
     @Transactional
     public RecadoResolvidoResponse resolver(UUID id, UsuarioDTO usuarioLogado) {
+        log.info("Resolvendo o recado... - ID: [{}] - Usuário: [{}]", id, usuarioLogado.id());
         var autor = permissaoService.buscarUsuario(usuarioLogado);
         var recado = buscarTravando(id);
 
@@ -92,6 +98,7 @@ public class RecadoService {
 
     @Transactional
     public void reabrir(UUID id, UsuarioDTO usuarioLogado) {
+        log.info("Reabrindo o recado... - ID: [{}] - Usuário: [{}]", id, usuarioLogado.id());
         var autor = permissaoService.buscarUsuario(usuarioLogado);
         var recado = buscarTravando(id);
         if (recado.getResolucao() == null) return;
@@ -105,6 +112,7 @@ public class RecadoService {
     }
 
     private RecadoNaoEncontradoException montarNaoEncontrado() {
+        log.error("O recado não existe mais!");
         return new RecadoNaoEncontradoException("O recado não existe mais!");
     }
 

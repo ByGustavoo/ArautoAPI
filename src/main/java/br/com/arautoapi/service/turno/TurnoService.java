@@ -13,6 +13,7 @@ import br.com.arautoapi.repository.turno.TurnoRepository;
 import br.com.arautoapi.repository.usuario.UsuarioRepository;
 import br.com.arautoapi.service.acao.AcaoService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TurnoService {
@@ -45,6 +47,7 @@ public class TurnoService {
 
         trocar(anterior, usuario);
         acaoService.salvar(montarAcao(anterior), usuario);
+        log.info("Turno assumido! - Porteiro: [{}]", usuario.getId());
     }
 
     @Transactional
@@ -52,11 +55,17 @@ public class TurnoService {
         turnoRepository.travar();
         var atual = turnoRepository.findByFimIsNull()
                 .filter(turno -> turno.getPorteiro().getId().equals(autor.getId()))
-                .orElseThrow(() -> new PermissaoNegadaException("Só quem está na portaria pode passar o turno!"));
+                .orElseThrow(() -> {
+                    log.error("Só quem está na portaria pode passar o turno!");
+                    return new PermissaoNegadaException("Só quem está na portaria pode passar o turno!");
+                });
         var proximo = usuarioRepository.findByIdAndAtivoTrue(idPorteiro)
                 .filter(usuario -> usuario.getPerfil() == PerfilUsuario.PORTEIRO)
                 .filter(usuario -> !usuario.getId().equals(autor.getId()))
-                .orElseThrow(() -> new PorteiroInvalidoException("Escolha um porteiro que possa entrar!"));
+                .orElseThrow(() -> {
+                    log.error("Escolha um porteiro que possa entrar! - ID: [{}]", idPorteiro);
+                    return new PorteiroInvalidoException("Escolha um porteiro que possa entrar!");
+                });
 
         trocar(atual, proximo);
         acaoService.salvar(AcaoDTO.sobrePessoa(TipoAcao.TURNO, "Passou o turno para", proximo.getNome()), autor);

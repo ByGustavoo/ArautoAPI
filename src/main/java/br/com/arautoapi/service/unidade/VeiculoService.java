@@ -15,11 +15,13 @@ import br.com.arautoapi.service.acao.AcaoService;
 import br.com.arautoapi.service.bloqueio.BloqueioService;
 import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class VeiculoService {
@@ -32,18 +34,21 @@ public class VeiculoService {
 
     @Transactional
     public UnidadeResponse salvar(String chave, VeiculoRequest veiculoRequest, UsuarioDTO usuarioLogado) {
+        log.info("Salvando o veículo... - Unidade: {} - Usuário: [{}]", chave, usuarioLogado.id());
         var autor = unidadeService.travarParaMudar(usuarioLogado);
         var unidade = unidadeService.buscar(chave);
         validarPlaca(veiculoRequest.placa());
 
         var veiculo = veiculoRepository.save(veiculoMapper.toEntity(veiculoRequest, unidade));
         registrar("Adicionou o veículo", veiculo, autor);
+        log.info("Veículo salvo! - ID: [{}]", veiculo.getId());
 
         return unidadeService.detalhar(unidade);
     }
 
     @Transactional
     public UnidadeResponse atualizar(String chave, UUID id, VeiculoRequest veiculoRequest, UsuarioDTO usuarioLogado) {
+        log.info("Atualizando o veículo... - ID: [{}] - Unidade: {} - Usuário: [{}]", id, chave, usuarioLogado.id());
         var autor = unidadeService.travarParaMudar(usuarioLogado);
         var unidade = unidadeService.buscar(chave);
         var veiculo = buscar(unidade, id);
@@ -57,6 +62,7 @@ public class VeiculoService {
 
     @Transactional
     public void deletar(String chave, UUID id, UsuarioDTO usuarioLogado) {
+        log.info("Deletando o veículo... - ID: [{}] - Unidade: {} - Usuário: [{}]", id, chave, usuarioLogado.id());
         var autor = unidadeService.travarParaMudar(usuarioLogado);
         var veiculo = buscar(unidadeService.buscar(chave), id);
 
@@ -66,11 +72,15 @@ public class VeiculoService {
 
     private Veiculo buscar(Unidade unidade, UUID id) {
         return veiculoRepository.findByIdAndUnidade(id, unidade)
-                .orElseThrow(() -> new VeiculoNaoEncontradoException("O veículo não está mais na unidade!"));
+                .orElseThrow(() -> {
+                    log.error("O veículo não está mais na unidade! - ID: [{}]", id);
+                    return new VeiculoNaoEncontradoException("O veículo não está mais na unidade!");
+                });
     }
 
     private void validarPlaca(String placa) {
         if (veiculoRepository.existsByPlacaBusca(TextoUtil.normalizarPlaca(placa))) {
+            log.error("A placa já está em uma unidade!");
             throw new PlacaRepetidaException("A placa já está em uma unidade!");
         }
 

@@ -25,6 +25,7 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
 | Rodar em dev (9019) | `./gradlew bootRun --args="--spring.profiles.active=dev"` com as `DATABASE_*` |
 | Testes | `./gradlew test` |
 | Jar | `./gradlew bootJar` |
+| Produção no Docker (9029) | `docker compose -f docker-compose-arautoapi.yml up -d --build`, com `.env` |
 
 ## Convenções e armadilhas
 
@@ -80,6 +81,11 @@ MapStruct 1.6.3 + Lombok, Log4j2 (Logback excluído), Springdoc 3.1.0. O padrão
 - **Só a rede da portaria abre o sistema.** `RedeFilter` compara o endereço da conexão com `REDE_PERMITIDA`
   (padrão: só o próprio computador) e ignora `X-Forwarded-For`, que qualquer um escreve. Com um servidor na
   frente da API, todas as chamadas chegam com o endereço dele: nesse caso, a regra vale também nele.
+- **No Docker, a API vê o endereço da rede do Docker, não o do computador.** Por isso o compose publica a porta só em
+  `127.0.0.1`, fixa a sub-rede e libera apenas o gateway dela. Abrir a porta para a rede deixaria qualquer um entrar.
+- **Produção não usa o banco `arauto`**, que tem as migrações de `db/dev`: o Flyway recusa. O banco dela é outro.
+- **Log leva id, nunca nome, documento, telefone, placa ou texto buscado.** `prod` não mostra SQL, e um conflito no banco
+  registra só o nome da restrição. O que a tela repete sozinha (painel e resumo) é `DEBUG`.
 - **Sem CORS.** O front chama a API pelo mesmo endereço (proxy do Vite em dev), e é isso que deixa o cookie ser
   `SameSite=Strict`. O cookie só leva `Secure` com `arautoapi.sessao.cookie-seguro: true`, porque o uso é em
   HTTP na rede do condomínio.

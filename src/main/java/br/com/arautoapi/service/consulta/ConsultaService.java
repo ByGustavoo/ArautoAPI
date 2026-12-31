@@ -13,6 +13,7 @@ import br.com.arautoapi.service.autorizacao.AutorizacaoService;
 import br.com.arautoapi.service.pessoa.PessoaService;
 import br.com.arautoapi.service.unidade.UnidadeService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,6 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ConsultaService {
@@ -41,6 +43,7 @@ public class ConsultaService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ConsultaResponse consultar(String busca) {
+        log.info("Consultando pessoas...");
         var unidades = unidadeService.detalharTodas();
         var candidatos = listarCandidatos(busca, unidades);
         var exatas = candidatos.stream().filter(candidato -> ehExata(candidato, busca)).toList();
@@ -59,6 +62,7 @@ public class ConsultaService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Optional<PessoaConsultadaResponse> buscarPessoa(String nome) {
+        log.info("Buscando a pessoa pelo nome...");
         return pessoaService.buscarVisitante(nome)
                 .map(visitante -> pessoaConsultadaService.descrever(
                         visitante,
@@ -67,6 +71,7 @@ public class ConsultaService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Optional<PessoaConsultadaResponse> buscarPessoaAutorizada(UUID idAutorizacao) {
+        log.info("Buscando a pessoa da autorização... - ID: [{}]", idAutorizacao);
         return autorizacaoService.listar()
                 .stream()
                 .filter(autorizacao -> autorizacao.id().equals(idAutorizacao))

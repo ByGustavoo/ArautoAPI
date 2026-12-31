@@ -21,6 +21,7 @@ import br.com.arautoapi.service.acao.AcaoService;
 import br.com.arautoapi.service.turno.TurnoService;
 import br.com.arautoapi.util.TextoUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UsuarioService {
@@ -42,6 +44,7 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public List<QuemPodeEntrarResponse> listarQuemPodeEntrar() {
+        log.info("Listando quem pode entrar...");
         return usuarioRepository.findByAtivoTrueOrderByOrdem()
                 .stream()
                 .map(usuarioMapper::toQuemPodeEntrarResponse)
@@ -50,6 +53,7 @@ public class UsuarioService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public UsuariosDoSistemaResponse listar() {
+        log.info("Listando os usuários...");
         var usuarios = usuarioRepository.findAllByOrderByAtivoDescPerfilDescOrdem()
                 .stream()
                 .map(usuarioMapper::toUsuarioDoSistemaResponse)
@@ -60,17 +64,20 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioDoSistemaResponse salvar(UsuarioRequest usuarioRequest, UsuarioDTO usuarioLogado) {
+        log.info("Salvando o usuário... - Perfil: {} - Usuário: [{}]", usuarioRequest.perfil(), usuarioLogado.id());
         var autor = travarParaMudar(usuarioLogado);
         validarNomeLivre(usuarioRequest.nome(), null);
 
         var usuario = usuarioRepository.saveAndFlush(usuarioMapper.toEntity(usuarioRequest, autor));
         registrar("Criou o usuário de", usuario, autor);
+        log.info("Usuário salvo! - ID: [{}]", usuario.getId());
 
         return usuarioMapper.toUsuarioDoSistemaResponse(usuario);
     }
 
     @Transactional
     public UsuarioDoSistemaResponse atualizar(UUID id, UsuarioRequest usuarioRequest, UsuarioDTO usuarioLogado) {
+        log.info("Atualizando o usuário... - ID: [{}] - Usuário: [{}]", id, usuarioLogado.id());
         var autor = travarParaMudar(usuarioLogado);
         var usuario = buscarAtivo(id);
         validarNomeLivre(usuarioRequest.nome(), id);
@@ -87,8 +94,12 @@ public class UsuarioService {
 
     @Transactional
     public void desativar(UUID id, UsuarioDTO usuarioLogado) {
+        log.info("Desativando o usuário... - ID: [{}] - Usuário: [{}]", id, usuarioLogado.id());
         var autor = travarParaMudar(usuarioLogado);
-        if (id.equals(autor.getId())) throw new ProprioUsuarioException("Você não pode desativar o próprio acesso!");
+        if (id.equals(autor.getId())) {
+            log.error("Você não pode desativar o próprio acesso!");
+            throw new ProprioUsuarioException("Você não pode desativar o próprio acesso!");
+        }
 
         var usuario = buscarAtivo(id);
         turnoService.liberar(usuario);
@@ -99,9 +110,13 @@ public class UsuarioService {
 
     @Transactional
     public void reativar(UUID id, UsuarioDTO usuarioLogado) {
+        log.info("Reativando o usuário... - ID: [{}] - Usuário: [{}]", id, usuarioLogado.id());
         var autor = travarParaMudar(usuarioLogado);
         var usuario = buscar(id);
-        if (usuario.isAtivo()) throw new UsuarioJaAtivoException("O usuário já está ativo!");
+        if (usuario.isAtivo()) {
+            log.error("O usuário já está ativo!");
+            throw new UsuarioJaAtivoException("O usuário já está ativo!");
+        }
 
         usuario.setAtivo(true);
         usuario.setDesativacao(null);
@@ -115,12 +130,18 @@ public class UsuarioService {
 
     private Usuario buscar(UUID id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new UsuarioNaoEncontradoException("O usuário não existe!"));
+                .orElseThrow(() -> {
+                    log.error("O usuário não existe! - ID: [{}]", id);
+                    return new UsuarioNaoEncontradoException("O usuário não existe!");
+                });
     }
 
     private Usuario buscarAtivo(UUID id) {
         var usuario = buscar(id);
-        if (!usuario.isAtivo()) throw new UsuarioDesativadoException("O usuário está desativado!");
+        if (!usuario.isAtivo()) {
+            log.error("O usuário está desativado!");
+            throw new UsuarioDesativadoException("O usuário está desativado!");
+        }
 
         return usuario;
     }
@@ -132,11 +153,15 @@ public class UsuarioService {
                 .flatMap(usuario -> Stream.concat(Stream.of(usuario.getNome()), usuario.getNomesAnteriores().stream()))
                 .anyMatch(usado -> TextoUtil.mesmoNome(usado, nome));
 
-        if (repetido) throw new NomeRepetidoException("Já existe alguém com este nome!");
+        if (repetido) {
+            log.error("Já existe alguém com este nome!");
+            throw new NomeRepetidoException("Já existe alguém com este nome!");
+        }
     }
 
     private void validarPerfil(Usuario usuario, PerfilUsuario perfil, Usuario autor) {
         if (usuario.getId().equals(autor.getId()) && perfil != usuario.getPerfil()) {
+            log.error("Você não pode mudar o próprio perfil!");
             throw new ProprioUsuarioException("Você não pode mudar o próprio perfil!");
         }
     }

@@ -63,7 +63,9 @@ spring:
 
 logging:
   level:
+    br.com.arautoapi: DEBUG
     org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
 
 server:
   port: 9019
@@ -74,6 +76,11 @@ spring:
   config:
     activate:
       on-profile: prod
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.orm.jdbc.error: "OFF"
 
 server:
   port: 9029
@@ -91,6 +98,17 @@ spring:
     activate:
       on-profile: test
 
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+
   flyway:
     out-of-order: true
     locations: classpath:db/migration,classpath:db/dev
+
+logging:
+  level:
+    br.com.arautoapi: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE

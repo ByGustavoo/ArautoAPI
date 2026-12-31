@@ -11,6 +11,7 @@ import br.com.arautoapi.service.encomenda.EncomendaService;
 import br.com.arautoapi.service.relatorio.RelatorioService;
 import br.com.arautoapi.util.DataUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
@@ -30,6 +32,7 @@ public class DashboardService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public DashboardResponse buscar(PeriodoDTO periodo) {
+        log.info("Buscando o dashboard... - Início: {} - Fim: {}", periodo.inicio(), periodo.fim());
         var relatorio = relatorioService.buscar(periodo);
         var negadas = listar(periodo, SituacaoDaEntrada.NEGADA);
         var hoje = DataUtil.hoje();

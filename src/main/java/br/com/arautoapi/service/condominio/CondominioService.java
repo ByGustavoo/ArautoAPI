@@ -13,6 +13,7 @@ import br.com.arautoapi.service.acao.AcaoService;
 import br.com.arautoapi.service.usuario.PermissaoService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CondominioService {
@@ -31,15 +33,21 @@ public class CondominioService {
 
     @Transactional(readOnly = true)
     public Optional<CondominioResponse> buscar() {
+        log.info("Buscando o condomínio...");
         return condominioRepository.findFirstBy().map(condominioMapper::toResponse);
     }
 
     @Transactional
     public CondominioResponse atualizar(CondominioRequest condominioRequest, UsuarioDTO usuarioLogado) {
+        log.info("Atualizando o condomínio... - Usuário: [{}]", usuarioLogado.id());
         condominioRepository.travar();
 
         var nome = condominioRequest.nome().strip().replaceAll("\\s+", " ");
-        var condominio = condominioRepository.findFirstBy().orElseThrow(EntityNotFoundException::new);
+        var condominio = condominioRepository.findFirstBy()
+                .orElseThrow(() -> {
+                    log.error("O condomínio ainda não foi cadastrado!");
+                    return new EntityNotFoundException("O condomínio ainda não foi cadastrado!");
+                });
 
         if (!nome.equals(condominio.getNome())) mudarNome(condominio, nome, usuarioLogado);
 
